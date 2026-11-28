@@ -2015,8 +2015,18 @@ jobs:
           NUCLEI_NEW=$(head -n 8 results/nuclei_new.txt 2>/dev/null || true)
           BYPASS_NEW=$(head -n 5 results/bypass_new.txt 2>/dev/null || true)
           SECRETS_NEW=$(head -n 5 results/js_secrets_new.txt 2>/dev/null || true)
+          # ffuf paths are the most common report-worthy material, so they have
+          # to count as evidence everywhere: the "nothing report-worthy" check,
+          # the candidate bundle sent to the model, and the in-scope asset
+          # matcher. Run #71 drafted off ffuf_new.txt alone and the matcher
+          # still reported "(none)" for hcp.edpnet.net (*.edpnet.net), which
+          # would have made the scope gate skip a legitimately in-scope draft.
+          FFUF_NEW=$(head -n 8 results/ffuf_new.txt 2>/dev/null || true)
           HEADERS=$(cat results/findings_with_headers.txt 2>/dev/null | head -n 40 || true)
 
+          # Note: ffuf paths alone still do not trigger a draft (they are
+          # discovered directories, not findings) — they are evidence, and they
+          # now count for the scope gate below, which is what was broken.
           if [ "$FORCE_DRAFT" != "true" ] && [ -z "$NUCLEI_NEW" ] && [ -z "$BYPASS_NEW" ] && [ -z "$SECRETS_NEW" ]; then
             echo "Nothing report-worthy this run (and no manual draft requested) — skipping report draft."
             echo "DRAFTED=false" >> "$GITHUB_ENV"
@@ -2119,7 +2129,7 @@ jobs:
 
           scope = [l.strip().split("|") for l in open("results/in_scope_assets.txt") if l.strip()]
           evidence = []
-          for fn in ("results/nuclei_new.txt", "results/bypass_new.txt", "results/js_secrets_new.txt"):
+          for fn in ("results/nuclei_new.txt", "results/bypass_new.txt", "results/js_secrets_new.txt", "results/ffuf_new.txt"):
               try:
                   evidence += open(fn).read().split()
               except FileNotFoundError:
@@ -2168,8 +2178,8 @@ jobs:
           fi
 
           # deterministic candidate bundle for the AI/ skeleton
-          CANDIDATES=$(printf "### nuclei findings (new):\n%s\n\n### 403 bypass results (new):\n%s\n\n### possible JS secrets (new):\n%s\n\n### captured response headers for findings:\n%s\n" \
-            "${NUCLEI_NEW:-none}" "${BYPASS_NEW:-none}" "${SECRETS_NEW:-none}" "${HEADERS:-none}")
+          CANDIDATES=$(printf "### nuclei findings (new):\n%s\n\n### 403 bypass results (new):\n%s\n\n### possible JS secrets (new):\n%s\n\n### ffuf paths (new):\n%s\n\n### captured response headers for findings:\n%s\n" \
+            "${NUCLEI_NEW:-none}" "${BYPASS_NEW:-none}" "${SECRETS_NEW:-none}" "${FFUF_NEW:-none}" "${HEADERS:-none}")
 
           # --- CWE taxonomy subset relevant to automated findings (form dropdown entries) ---
           TAXONOMY="Security Misconfiguration (Generic) (Misconfiguration); CWE-16 Misconfiguration (Misconfiguration); CWE-548 Information Exposure Through Directory Listing (Misconfiguration); CWE-209 Information Exposure Through an Error Message (Misconfiguration); CAPEC-291 DNS Zone Transfers (Misconfiguration); CWE-489 Leftover Debug Code (Backdoor) (Misconfiguration); CWE-287 Improper Authentication (Generic) (Broken Authentication); CWE-613 Insufficient Session Expiration (Broken Authentication); CWE-798 Use of Hard-coded Credentials (Broken Authentication); CWE-639 Insecure Direct Object Reference (Broken Access Control); CWE-285 Improper Authorization (Broken Access Control); CWE-22 Path Traversal (Broken Access Control); CWE-200 Information Disclosure (Access Control Issues); CWE-284 Improper Access Control (Access Control Issues); CWE-425 Forced Browsing (Access Control Issues); CWE-538 File and Directory Information Exposure (Access Control Issues); CWE-89 SQL Injection (Injection); CWE-78 OS Command Injection (Injection); CWE-94 Code Injection (Injection); CWE-96 Server-Side Template Injection (Injection); CWE-79 Reflected Cross-Site Scripting (Cross site scripting); CWE-79 Stored Cross-Site Scripting (Cross site scripting); CWE-79 DOM-Based Cross-Site Scripting (Cross site scripting); CWE-611 XML External Entity (XML External Entities); CWE-502 Deserialization of Untrusted Data (Insecure deserialisation); CWE-327 Use of a Broken or Risky Cryptographic Algorithm (Vulnerable components); CWE-295 Improper Certificate Validation (Cryptographic issues); CWE-918 Server-Side Request Forgery (Other); CWE-352 Cross-Site Request Forgery (Other); CWE-444 HTTP Request Smuggling (Other); CWE-601 Open Redirect (Other); CWE-400 Denial of Service (Other); Weak or Default Credentials (Other); CWE-203 Information Exposure Through Discrepancy ('Enumeration') (Other); Missing Cookie Flag (Other); No Rate Limiting (Other); Missing Security Header (Other); CRLF Injection (Other); Subdomain Takeover (Other); Web Cache Poisoning (Other); Web Cache Deception (Other); Host Header Injection (Other); CWE-434 Unrestricted file upload (Other); CWE-362 Race Condition (Other); LLM07:2025 System Prompt Leakage (Generative AI & LLMs); Sensitive Information Disclosure (Generative AI & LLMs)"
