@@ -85,6 +85,7 @@ jobs:
       COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
       DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
     steps:
+      - uses: actions/checkout@v4
       - name: Test Discord webhook
         run: |
           CONTENT="Smoke test: Discord webhook is reachable. $(date -u '+%Y-%m-%d %H:%M UTC')"
@@ -98,6 +99,7 @@ jobs:
 
       - name: Test AI triage pipeline (multi-key rotation, Gemini -> DeepSeek -> Cohere fallback)
         run: |
+          source scripts/ai_keys.sh
           PROMPT_TEXT="Reply with exactly one short sentence confirming you received this test message."
           SUMMARY=""
           PROVIDER="none"
@@ -598,6 +600,7 @@ jobs:
           COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
+          source scripts/ai_keys.sh
           FINDINGS=$(cat results/nuclei_new.txt)
           INSTRUCTIONS="You are triaging bug bounty / responsible-disclosure scan output for the Citymesh program (no bounty, points/reputation only). Below is nuclei output listing NEW findings from this scan cycle. For each finding, briefly note what it is and whether it looks worth manual follow-up. Group by severity (critical/high first). Flag anything that overlaps with Citymesh's excluded finding categories (e.g. missing headers, verbose errors without sensitive data, CSRF with low impact, disclosed API keys without proven business impact, CORS on non-sensitive endpoints) as LOW PRIORITY / likely not reportable. End with a short list of the top 3 findings worth investigating manually first, or state clearly if nothing looks worth pursuing. HARD RULES: standalone version/banner disclosure, missing cookie flags or security headers, 301/302/401/403 responses, and login redirects are NOT findings. Be concise, plain text, no markdown headers."
           PROMPT_TEXT=$(printf "%s\n\nFINDINGS:\n%s" "$INSTRUCTIONS" "$FINDINGS")
@@ -614,6 +617,7 @@ jobs:
               -H "Content-Type: application/json" \
               -d "$GEMINI_PAYLOAD")
             SUMMARY=$(echo "$GEMINI_RESPONSE" | jq -r '.candidates[0].content.parts[0].text // empty' 2>/dev/null || echo "")
+            [ -n "$SUMMARY" ] || echo "Gemini $KEY_VAR failed: $(printf '%.300s' "$GEMINI_RESPONSE")"
             if [ -n "$SUMMARY" ]; then
               PROVIDER="Gemini ($KEY_VAR)"
               break
@@ -677,6 +681,7 @@ jobs:
           COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
+          source scripts/ai_keys.sh
           HOSTS_INFO=$(head -n 150 results/current_alive.txt)
           TOTAL_HOSTS=$(wc -l < results/current_alive_hosts.txt | tr -d ' ')
 
@@ -694,6 +699,7 @@ jobs:
               "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$KEY_VAL" \
               -H "Content-Type: application/json" -d "$GEMINI_PAYLOAD")
             AI_OUTPUT=$(echo "$GEMINI_RESPONSE" | jq -r '.candidates[0].content.parts[0].text // empty' 2>/dev/null || echo "")
+            [ -n "$AI_OUTPUT" ] || echo "Gemini $KEY_VAR failed: $(printf '%.300s' "$GEMINI_RESPONSE")"
             if [ -n "$AI_OUTPUT" ]; then
               PROVIDER="Gemini ($KEY_VAR)"
               break
@@ -1251,6 +1257,7 @@ jobs:
           COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
+          source scripts/ai_keys.sh
           FINDINGS=$(head -n 80 results/ffuf_new.txt)
           INSTRUCTIONS=$(printf "You are triaging raw ffuf directory bruteforce results for the Citymesh responsible-disclosure program. Each line is 'url [status_code]'. Separate into:\nPRIORITY (manually verify immediately): .git/, .env, web.config, .htpasswd, phpMyAdmin (pma), admin panels, backup files (.bak/.old/.zip/.sql), API endpoints returning 200, exposed config files, management interfaces.\nINVESTIGATE: health endpoints, vendor/, cgi-bin/, staging subdomains, 401/403 paths suggesting auth-gated content.\nNOISE (skip): favicon.ico, .well-known/* (acme-challenge, pki-validation, http-opportunistic), /blocked, /maintenance, /assets returning 301, static files on CDN hosts. ALSO never treat as findings: 30x redirects into login/auth pages (auth wall, not a leak), OPTIONS/204 preflight responses, and Cloudflare challenge pages (Just a moment).\nHARD RULES: a 301/302/401/403, a redirect into a login page, a canary/baseline match, or content that failed validation is NEVER a finding — classify it NON-REPORTABLE. If the only evidence is a status code, do not invent impact from the filename; only claim a config/secret leak when the actual sensitive bytes appear in the evidence.\nBe concise. Plain text. End with TOP PRIORITY: listing the 1-3 URLs to curl manually first.")
           PROMPT_TEXT=$(printf "%s\n\nFINDINGS:\n%s" "$INSTRUCTIONS" "$FINDINGS")
@@ -1265,6 +1272,7 @@ jobs:
               "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$KEY_VAL" \
               -H "Content-Type: application/json" -d "$GEMINI_PAYLOAD")
             SUMMARY=$(echo "$GEMINI_RESPONSE" | jq -r '.candidates[0].content.parts[0].text // empty' 2>/dev/null || echo "")
+            [ -n "$SUMMARY" ] || echo "Gemini $KEY_VAR failed: $(printf '%.300s' "$GEMINI_RESPONSE")"
             if [ -n "$SUMMARY" ]; then PROVIDER="Gemini ($KEY_VAR)"; break; fi
           done
 
@@ -2004,6 +2012,7 @@ jobs:
           INTIGRITI_H: ${{ secrets.INTIGRITI_USERNAME }}
           INTIGRITI_UA: 'Intigriti-VDP-Subdomain-Monitor'
         run: |
+          source scripts/ai_keys.sh
           # === [12] Intigriti report drafter ===
           # Assembles a copy-paste-ready submission matching the Citymesh RVDP form:
           # Title / Select asset / Endpoint / Severity + CVSS / PoC / Impact / Recommended solution.
@@ -2196,6 +2205,7 @@ jobs:
               "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$KEY_VAL" \
               -H "Content-Type: application/json" -d "$GEMINI_PAYLOAD")
             SUMMARY=$(echo "$GEMINI_RESPONSE" | jq -r '.candidates[0].content.parts[0].text // empty' 2>/dev/null || echo "")
+            [ -n "$SUMMARY" ] || echo "Gemini $KEY_VAR failed: $(printf '%.300s' "$GEMINI_RESPONSE")"
             if [ -n "$SUMMARY" ]; then PROVIDER="Gemini ($KEY_VAR)"; break; fi
           done
           if [ -z "$SUMMARY" ]; then
