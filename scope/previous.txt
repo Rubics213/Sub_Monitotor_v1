@@ -255,6 +255,7 @@ api.redbullaudiolibrary.com
 api.redbullmediapitch.com
 api.redbullmobile.at
 api.redbullmobile.om
+api.season-pass.rbleipzig.com
 api.secretcan.redbull.com
 api.staging.redbullmobile.ae
 api.suppliersystem.redbulladvancedtechnologies.com
@@ -2507,6 +2508,7 @@ mail.ar.redbull.com
 mail.at.redbull.com
 mail.bulls-i.co.in
 mail.dr.redbull.com
+mail.experiences.redbullracing.com
 mail.flyingbulls.at
 mail.id.redbull.com
 mail.int.redbull.com
@@ -4376,6 +4378,7 @@ search-api.redbull.com
 search-p.redbull.com
 search-q.redbull.com
 search.redbull.com
+season-pass.rbleipzig.com
 secretcan.redbull.com
 secretshare-q.redbull.com
 secretshare.redbull.com
