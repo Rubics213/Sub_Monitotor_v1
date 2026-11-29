@@ -1,3 +1,2 @@
-da39a3ee5e6b4b0d3255bfef95601890afd80709|http://recording.citymeshconnect.com/config.js
-da39a3ee5e6b4b0d3255bfef95601890afd80709|http://recording.citymeshconnect.com/manifest.json/
-da39a3ee5e6b4b0d3255bfef95601890afd80709|http://recording.citymeshconnect.com/static/js/main.73147c20.js
+856a07c1df2111315f96b92b116619aebfc7dd5c|https://aalst.citymesh.com/js/app.475be4fa.js
+0aae3d93577dfdea077612e518049cb24ab13924|https://aalst.citymesh.com/js/chunk-vendors.e72dd5bb.js
