@@ -187,6 +187,7 @@ analyzer-ui.redtech.redbull.com
 analyzer.redtech.redbull.com
 anatexit-tr.redtech.redbull.com
 angus.redbull.com
+announcer.rbleipzig.com
 anonymous.tool.wingsforlife.com
 anothervoice.redbullrecords.com
 aonvpn.redbullsalzburg.at
@@ -213,6 +214,7 @@ api-staging.redbull.tv
 api-staging.redbullmediapitch.com
 api-uat.redbull.tv
 api.analytics.rbleipzig.com
+api.announcer.rbleipzig.com
 api.atlas-design.redbull.com
 api.atlas-staging.redbull.com
 api.atlas.redbull.com
