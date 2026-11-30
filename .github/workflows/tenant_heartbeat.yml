@@ -1,0 +1,59 @@
+name: Citymesh Tenant Monitor Heartbeat
+
+# Daily "still alive" ping for the ffai-summary tenant monitor.
+# Read-only: polls once, posts one line to Discord, writes nothing to the repo.
+# Exists so that silence in #alerts can be distinguished from a dead schedule.
+
+on:
+  schedule:
+    - cron: '23 7 * * *'   # 07:23 UTC daily (off the hour; GH may delay)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citymesh-tenant-heartbeat
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      INTIGRITI_USERNAME: ${{ secrets.INTIGRITI_USERNAME }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Poll and build heartbeat line
+        id: beat
+        run: |
+          set +e
+          python3 scripts/tenant_monitor.py --heartbeat --monitor-dir monitor | tee heartbeat.txt
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Post heartbeat to Discord
+        if: env.DISCORD_WEBHOOK_URL != ''
+        run: |
+          LINE=$(tail -n 1 heartbeat.txt 2>/dev/null)
+          LINE=${LINE:-"no output - heartbeat poll failed"}
+          CONTENT=$(printf '**[ffai-summary] daily heartbeat**\n```\n%s\n```' "$LINE")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: Fail job if heartbeat poll failed
+        if: steps.beat.outputs.rc != '0'
+        run: |
+          echo "::error::heartbeat poll failed (rc=${{ steps.beat.outputs.rc }})"
+          exit 1

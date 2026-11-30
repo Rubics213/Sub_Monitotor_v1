@@ -159,13 +159,17 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--monitor-dir", default="monitor")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument(
+        "--heartbeat",
+        action="store_true",
+        help="poll once, print a one-line status summary, write no state",
+    )
     args = ap.parse_args()
 
     if args.selftest:
         return selftest()
 
     d = args.monitor_dir
-    os.makedirs(d, exist_ok=True)
     tenants_file = os.path.join(d, "tenants.txt")
     state_file = os.path.join(d, "state.json")
     diff_file = os.path.join(d, "diff.txt")
@@ -177,11 +181,15 @@ def main() -> int:
     status, body = fetch(tenant_ids)
     log(f"HTTP {status}, {len(body)} bytes")
     if status != 200:
+        if args.heartbeat:
+            print(f"{ALLOWED_HOST} heartbeat | ERROR: HTTP {status}")
         log(f"::error::{ALLOWED_HOST} returned HTTP {status}")
         return 1
     try:
         payload = json.loads(body)
     except json.JSONDecodeError as exc:
+        if args.heartbeat:
+            print(f"{ALLOWED_HOST} heartbeat | ERROR: non-JSON response")
         log(f"::error::response is not JSON: {exc}")
         return 1
 
@@ -196,6 +204,25 @@ def main() -> int:
     # as "new" (same pattern as the subdomain monitor's previous.txt seeding).
     changes = [] if first_run else diff_state(old, observed)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    if args.heartbeat:
+        # Read-only: no state/diff/history writes. One line, safe for Discord.
+        n_fields = sum(len(v.get("paths", {})) for v in observed.values())
+        names = ",".join(sorted(observed)) or "none"
+        if first_run:
+            baseline = "none (first run)"
+        elif changes:
+            baseline = f"changed ({len(changes)})"
+        else:
+            baseline = "unchanged"
+        print(
+            f"{ALLOWED_HOST} heartbeat | HTTP {status} | "
+            f"tenants: {names} ({len(observed)}) | fields: {n_fields} | "
+            f"baseline: {baseline} | {now}"
+        )
+        return 0
+
+    os.makedirs(d, exist_ok=True)
 
     # Only key paths + types are written — never response values.
     with open(state_file, "w", encoding="utf-8") as fh:
