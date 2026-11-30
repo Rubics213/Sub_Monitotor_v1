@@ -4,3 +4,9 @@ monitor/diff.txt
 heartbeat.txt
 monitor/candidates.txt
 reflect/
+oob/interactions.json
+oob/results.jsonl
+oob/summary.txt
+oob/client.log
+oob/client.pid
+oob/domain.txt

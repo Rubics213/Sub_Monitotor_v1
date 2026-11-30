@@ -1,0 +1,142 @@
+name: OOB Probe (manual)
+
+# Out-of-band probing with a curated target list. Manual dispatch ONLY.
+# Payloads are real attack strings, so this job refuses to run unless the
+# operator types confirm=true, and it sends exactly one request per target.
+#
+# Flow: start interactsh-client -> inject callback -> wait -> report hits.
+# Nothing is committed; interactions are uploaded as an artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type true to actually send OOB payloads'
+        required: true
+        default: 'false'
+      targets_file:
+        description: 'Curated targets file'
+        required: false
+        default: 'oob/targets.json'
+      wait_seconds:
+        description: 'Seconds to wait for callbacks after injecting'
+        required: false
+        default: '90'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citymesh-oob-probe
+  cancel-in-progress: false
+
+jobs:
+  oob:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      INTIGRITI_USERNAME: ${{ secrets.INTIGRITI_USERNAME }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+    steps:
+      - name: Require explicit confirmation
+        run: |
+          if [ "${{ inputs.confirm }}" != "true" ]; then
+            echo "::error::Refusing to send OOB payloads without confirm=true"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Selftest probe logic
+        run: python3 scripts/oob_probe.py --selftest
+
+      - name: Install interactsh-client
+        run: |
+          go install github.com/projectdiscovery/interactsh/cmd/interactsh-client@latest
+          "$(go env GOPATH)/bin/interactsh-client" -version
+
+      - name: Start interactsh client and register callback domain
+        id: client
+        run: |
+          mkdir -p oob
+          "$(go env GOPATH)/bin/interactsh-client" -json -o oob/interactions.json \
+            > oob/client.log 2>&1 &
+          echo $! > oob/client.pid
+          for i in $(seq 1 60); do
+            DOMAIN=$(grep -oE '[a-z0-9]{15,}\.(oast\.(pro|live|site|online|fun|me))' oob/client.log | head -1 || true)
+            if [ -n "$DOMAIN" ]; then
+              echo "$DOMAIN" > oob/domain.txt
+              break
+            fi
+            sleep 2
+          done
+          if [ ! -s oob/domain.txt ]; then
+            echo "::error::interactsh did not register a domain"
+            tail -30 oob/client.log
+            exit 1
+          fi
+          echo "domain=$(cat oob/domain.txt)" >> "$GITHUB_OUTPUT"
+          echo "callback domain: $(cat oob/domain.txt)"
+
+      - name: Inject curated OOB payloads
+        run: |
+          python3 scripts/oob_probe.py \
+            --targets "${{ inputs.targets_file }}" \
+            --callback "${{ steps.client.outputs.domain }}" \
+            --confirm
+
+      - name: Wait for callbacks
+        run: sleep "${{ inputs.wait_seconds }}"
+
+      - name: Collect interactions
+        id: collect
+        run: |
+          kill "$(cat oob/client.pid)" 2>/dev/null || true
+          sleep 2
+          COUNT=0
+          if [ -s oob/interactions.json ]; then
+            COUNT=$(wc -l < oob/interactions.json | tr -d ' ')
+            jq -r '[.protocol, (.timestamp // "-"), (.["remote-address"] // "-")] | @tsv' \
+              oob/interactions.json > oob/summary.txt 2>/dev/null || true
+          fi
+          if [ "$COUNT" -eq 0 ]; then
+            echo "no OOB interactions recorded" > oob/summary.txt
+          fi
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "--- interactions: $COUNT"
+          head -n 20 oob/summary.txt
+
+      - name: Notify Discord on interactions
+        if: steps.collect.outputs.count != '0' && env.DISCORD_WEBHOOK_URL != ''
+        run: |
+          BODY=$(head -n 15 oob/summary.txt)
+          CONTENT=$(printf '**[OOB] %s interaction(s) recorded — validate impact manually:**\n```\n%s\n```' \
+            "${{ steps.collect.outputs.count }}" "$BODY")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: Upload OOB artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oob-probe
+          path: |
+            oob/interactions.json
+            oob/results.jsonl
+            oob/summary.txt
+            oob/client.log
+          retention-days: 14

