@@ -1,1 +1,15 @@
-https://aalst.citymesh.com/index.html [200]
+https://ffai.citymesh.com/.well-known/change-password [302] -> /profile/password
+https://ffai.citymesh.com/healthz [200]
+https://ffai.citymesh.com/login [200]
+https://ffai.citymesh.com/org [302] -> /
+https://ffai.citymesh.com/signup [200]
+https://hcp.edpnet.be/.gitignore [200]
+https://ignite.edpnet.be/Contact [200]
+https://ignite.edpnet.be/Services [200]
+https://ignite.edpnet.be/adsl [200]
+https://ignite.edpnet.be/contact [200]
+https://ignite.edpnet.be/order [200]
+https://ignite.edpnet.be/services [200]
+https://ignite.edpnet.be/survey [200]
+https://ignite.edpnet.be/tools [200]
+https://ignite.edpnet.be/voip [200]
