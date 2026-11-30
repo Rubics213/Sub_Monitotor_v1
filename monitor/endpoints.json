@@ -1,0 +1,11 @@
+{
+  "endpoints": [
+    {
+      "id": "ffai-summary",
+      "url": "https://ffai-summary.citymesh.com/summary?tenants=aalst,knokke-heist",
+      "enabled": true,
+      "source": "manual",
+      "added": "2026-11-30"
+    }
+  ]
+}

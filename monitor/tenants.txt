@@ -1,6 +1,0 @@
-# Candidate tenant ids queried by scripts/tenant_monitor.py.
-# One per line. Only ids already seen in Citymesh-operated frontends belong
-# here — do not use this file as a brute-force wordlist.
-# aalst is the tenant used by https://aalst.citymesh.com/
-aalst
-knokke-heist

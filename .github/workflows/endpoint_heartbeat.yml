@@ -1,25 +1,24 @@
-name: Citymesh Tenant Monitor Heartbeat
+name: Citymesh Endpoint Monitor Heartbeat
 
-# Daily "still alive" ping for the ffai-summary tenant monitor.
-# Read-only: polls once, posts one line to Discord, writes nothing to the repo.
-# Exists so that silence in #alerts can be distinguished from a dead schedule.
+# Daily "still alive" ping for the endpoint monitor.
+# Read-only: polls every endpoint once, posts one line to Discord, writes nothing.
 
 on:
   schedule:
-    - cron: '23 7 * * *'   # 07:23 UTC daily (off the hour; GH may delay)
+    - cron: '23 7 * * *'   # 07:23 UTC daily
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: citymesh-tenant-heartbeat
+  group: citymesh-endpoint-heartbeat
   cancel-in-progress: false
 
 jobs:
   heartbeat:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     env:
       INTIGRITI_USERNAME: ${{ secrets.INTIGRITI_USERNAME }}
@@ -38,7 +37,7 @@ jobs:
         id: beat
         run: |
           set +e
-          python3 scripts/tenant_monitor.py --heartbeat --monitor-dir monitor | tee heartbeat.txt
+          python3 scripts/url_monitor.py --heartbeat | tee heartbeat.txt
           rc=${PIPESTATUS[0]}
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           exit 0
@@ -48,7 +47,7 @@ jobs:
         run: |
           LINE=$(tail -n 1 heartbeat.txt 2>/dev/null)
           LINE=${LINE:-"no output - heartbeat poll failed"}
-          CONTENT=$(printf '**[ffai-summary] daily heartbeat**\n```\n%s\n```' "$LINE")
+          CONTENT=$(printf '**[endpoint-monitor] daily heartbeat**\n```\n%s\n```' "$LINE")
           PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
           curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 

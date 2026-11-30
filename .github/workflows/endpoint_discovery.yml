@@ -1,0 +1,102 @@
+name: Citymesh Endpoint Discovery
+
+# Scans a rotating slice of in-scope live hosts, extracts API-ish URLs from
+# their HTML/JS, probes each candidate once, and appends validated JSON
+# endpoints to monitor/endpoints.json so the Endpoint Monitor picks them up.
+#
+# ~1 request/second; 12 seeds/day by default. No parameter mutation, no
+# brute force, no third-party hosts.
+
+on:
+  schedule:
+    - cron: '41 6 * * *'   # daily, 06:41 UTC
+  workflow_dispatch:
+    inputs:
+      max_seeds:
+        description: 'How many hosts to scan this run'
+        required: false
+        default: '12'
+      suggest_only:
+        description: 'Print candidates without writing endpoints.json'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: citymesh-endpoint-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      INTIGRITI_USERNAME: ${{ secrets.INTIGRITI_USERNAME }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Discover candidate endpoints
+        id: discover
+        run: |
+          ARGS="--max-seeds ${{ inputs.max_seeds || '12' }}"
+          if [ "${{ inputs.suggest_only }}" = "true" ]; then
+            ARGS="$ARGS --suggest-only"
+          fi
+          python3 scripts/discover_endpoints.py $ARGS
+
+      - name: Detect newly added endpoints
+        id: added
+        run: |
+          if git diff --quiet -- monitor/endpoints.json; then
+            echo "added=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "added=true" >> "$GITHUB_OUTPUT"
+            git diff -- monitor/endpoints.json
+          fi
+
+      - name: Notify Discord on new endpoints
+        if: steps.added.outputs.added == 'true' && env.DISCORD_WEBHOOK_URL != ''
+        run: |
+          BODY=$(git diff -- monitor/endpoints.json | grep -E '^\+\s+"(id|url)"' | head -20)
+          CONTENT=$(printf '**[endpoint-discovery] new monitorable endpoint(s):**\n```\n%s\n```' "$BODY")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: Commit endpoints and scan cursor
+        if: success() && inputs.suggest_only != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add monitor/endpoints.json monitor/scan_state.json 2>/dev/null || true
+
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(endpoint-discovery): add validated endpoints"
+            git push origin HEAD
+          else
+            echo "No new endpoints."
+          fi
+
+      - name: Upload discovery log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: endpoint-discovery-log
+          path: |
+            monitor/candidates.txt
+            monitor/scan_state.json
+          retention-days: 14

@@ -2,3 +2,4 @@ __pycache__/
 *.py[cod]
 monitor/diff.txt
 heartbeat.txt
+monitor/candidates.txt

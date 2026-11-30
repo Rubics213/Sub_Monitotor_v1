@@ -1,17 +1,23 @@
 {
-  "endpoint": "https://ffai-summary.citymesh.com/summary",
-  "schema": {
-    "aalst": {
-      "paths": {
-        "feeds": "array",
-        "feeds[]": "array"
+  "endpoints": {
+    "ffai-summary": {
+      "observation": {
+        "content_type": "application/json",
+        "http": 200,
+        "json": true,
+        "paths": {
+          "aalst": "object",
+          "aalst.feeds": "array",
+          "aalst.feeds[]": "array"
+        },
+        "sha256": "",
+        "size": 0,
+        "top_keys": [
+          "aalst"
+        ]
       },
-      "type": "object"
+      "url": "https://ffai-summary.citymesh.com/summary?tenants=aalst,knokke-heist"
     }
   },
-  "tenants": [
-    "aalst",
-    "knokke-heist"
-  ],
-  "updated": "2026-11-30T14:37:56+00:00"
+  "updated": "2026-11-30T19:12:48+00:00"
 }
