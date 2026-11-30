@@ -3,3 +3,4 @@ __pycache__/
 monitor/diff.txt
 heartbeat.txt
 monitor/candidates.txt
+reflect/

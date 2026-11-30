@@ -1,0 +1,96 @@
+name: Reflection Scan (canary only)
+
+# Safe XSS triage: injects an alphanumeric canary into query parameters and
+# reports where it is echoed. Sends NO executable payloads, follows no
+# redirects, and runs only on manual dispatch (never on a schedule).
+#
+# Feed it a URL list produced by katana/gau/waybackurls:
+#   katana -list hosts.txt -jc | grep '=' > results/bbot_urls.txt
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls_file:
+        description: 'Path to the URL list (repo-relative)'
+        required: true
+        default: 'results/bbot_urls.txt'
+      max_urls:
+        description: 'Max URLs to scan'
+        required: false
+        default: '100'
+      delay:
+        description: 'Seconds between requests (min 0.2 = 5 rps)'
+        required: false
+        default: '1.5'
+      identify_param:
+        description: 'Second pass on hits to name the reflecting parameter'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citymesh-reflect-scan
+  cancel-in-progress: false
+
+jobs:
+  reflect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      INTIGRITI_USERNAME: ${{ secrets.INTIGRITI_USERNAME }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Selftest
+        run: python3 scripts/reflect_scan.py --selftest
+
+      - name: Run canary reflection scan
+        run: |
+          set -- --urls "${{ inputs.urls_file }}" \
+                 --max-urls "${{ inputs.max_urls }}" \
+                 --delay "${{ inputs.delay }}"
+          if [ "${{ inputs.identify_param }}" = "true" ]; then
+            set -- "$@" --identify-param
+          fi
+          python3 scripts/reflect_scan.py "$@"
+
+      - name: Show summary
+        run: cat reflect/summary.txt
+
+      - name: Notify Discord if reflections found
+        if: env.DISCORD_WEBHOOK_URL != ''
+        run: |
+          if [ ! -s reflect/summary.txt ]; then
+            exit 0
+          fi
+          HITS=$(grep -c '^[0-9]\{3\} \[' reflect/summary.txt || true)
+          if [ "${HITS:-0}" -eq 0 ]; then
+            echo "No reflections, skipping notification."
+            exit 0
+          fi
+          BODY=$(head -n 15 reflect/summary.txt)
+          CONTENT=$(printf '**[reflect-scan] %s reflection(s) — manual context review needed:**\n```\n%s\n```' "$HITS" "$BODY")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reflect-scan
+          path: |
+            reflect/hits.jsonl
+            reflect/summary.txt
+          retention-days: 14
