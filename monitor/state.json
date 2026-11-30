@@ -1,0 +1,17 @@
+{
+  "endpoint": "https://ffai-summary.citymesh.com/summary",
+  "schema": {
+    "aalst": {
+      "paths": {
+        "feeds": "array",
+        "feeds[]": "array"
+      },
+      "type": "object"
+    }
+  },
+  "tenants": [
+    "aalst",
+    "knokke-heist"
+  ],
+  "updated": "2026-11-30T14:37:56+00:00"
+}

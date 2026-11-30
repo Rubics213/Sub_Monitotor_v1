@@ -1,0 +1,120 @@
+name: Citymesh Tenant/Schema Monitor
+
+# Watches the ffai-summary tenant API for newly-active tenants and new/removed
+# response fields. One batched GET per run; no enumeration, no mutation.
+# See scripts/tenant_monitor.py for the data-minimisation rules.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # every 6h, off the top of the hour (GH congestion)
+  push:
+    paths:
+      - 'monitor/tenants.txt'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only print the diff, do not commit state'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: citymesh-tenant-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      INTIGRITI_USERNAME: ${{ secrets.INTIGRITI_USERNAME }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Selftest (offline schema/diff logic)
+        run: python3 scripts/tenant_monitor.py --selftest
+
+      - name: Poll tenant API and diff against baseline
+        id: poll
+        run: |
+          python3 scripts/tenant_monitor.py --monitor-dir monitor
+          if [ -s monitor/diff.txt ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Show diff
+        run: |
+          if [ -s monitor/diff.txt ]; then
+            cat monitor/diff.txt
+          else
+            echo "No tenant/schema change."
+          fi
+
+      - name: Notify Discord on change
+        if: steps.poll.outputs.changed == 'true' && env.DISCORD_WEBHOOK_URL != ''
+        run: |
+          BODY=$(head -c 1500 monitor/diff.txt)
+          CONTENT=$(printf '**[ffai-summary] tenant/field change detected:**\n```\n%s\n```' "$BODY")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: Open or update GitHub issue on change
+        if: steps.poll.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          BODY=$(printf 'Automated tenant/schema change on `ffai-summary.citymesh.com`.\n\n```\n%s\n```\n\nRun: %s\n' \
+            "$(head -c 4000 monitor/diff.txt)" "$RUN_URL")
+          gh label create tenant-monitor --color FBCA04 --description "ffai-summary tenant/schema changes" 2>/dev/null || true
+          EXISTING=$(gh issue list --label tenant-monitor --state open --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create \
+              --title "Tenant/schema change detected ($(date -u '+%Y-%m-%d %H:%M UTC'))" \
+              --body "$BODY" \
+              --label tenant-monitor
+          fi
+
+      - name: Commit baseline and history
+        if: success() && github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add monitor/state.json monitor/history.jsonl 2>/dev/null || true
+
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(tenant-monitor): update baseline [skip ci]"
+            git push origin HEAD
+          else
+            echo "No baseline change to commit."
+          fi
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tenant-monitor-state
+          path: |
+            monitor/state.json
+            monitor/diff.txt
+            monitor/history.jsonl
+          retention-days: 14
