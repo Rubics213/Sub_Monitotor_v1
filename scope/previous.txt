@@ -5237,8 +5237,6 @@ vasa.redbull.com
 vcs.at.redbull.com
 vcsx.us.redbull.com
 vendasinternas.redbullbragantino.com
-vending-test.redbull.it
-vending.redbull.it
 vendorportal.redbull.com
 venus-p.newyorkredbull.tv
 venus-p.nyredbull.tv
