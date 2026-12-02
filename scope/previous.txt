@@ -816,7 +816,6 @@ click2.redbullmediapitch.com
 clickemailmkt.redbullshop.com.br
 clientntp.redbull.com
 cliffdiving.redbull.com
-cliffdivingar.redbull.com
 clockwork.redbull.com
 cloudbeaver-aro-d.redbull.com
 cm-preview.redbull.com
@@ -3628,6 +3627,7 @@ qm.redbullborahansgrohe.com
 qm.redbullbragantino.com
 qm.redbullbragantino.com.br
 qm.redbullbrasil.com.br
+qm.redbullcanadadistribution.com
 qm.redbullcarparkdrift.com
 qm.redbullcontentpool.com
 qm.redbulldistributioncompany.com
@@ -4597,6 +4597,7 @@ speakup.redbull.com
 specialeditions.redbull.es
 speedquiz.redbull.hu
 spider-test.redbullperformance.com
+spider.redbullperformance.com
 spinnaker-api-staging.redbullmediahouse.com
 spinnaker-api.redbullmediahouse.com
 spinnaker-staging.redbullmediahouse.com
