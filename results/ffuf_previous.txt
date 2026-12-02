@@ -1,4 +1,0 @@
-https://hcp.edpnet.net/.gitignore [200]
-https://hcp.edpnet.net/index.php [302] -> https://hcp.edpnet.net/
-https://hcp.edpnet.nl/.gitignore [200]
-https://livechat.citymesh.com/index.php [200]
