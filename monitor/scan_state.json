@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T03:34:54+00:00",
+  "updated": "2026-12-03T08:16:22+00:00",
   "scanned": [
     "0g.citymesh.com",
     "185.29.108.108.bv.edpnet.nl",
@@ -23,7 +23,19 @@
     "api-gateway.citymesh.com",
     "api-sense-accept.safety-drones.com",
     "api-sense-test.safety-drones.com",
+    "api-sense.safety-drones.com",
+    "api.citymesh.io",
+    "app.ncentric.cloud",
+    "assets.citymesh.com",
+    "auth-staging.citymesh.com",
+    "auth-tst.citymesh.com",
+    "auth.citymesh.com",
+    "baidu.citymesh.guide",
+    "bauhuis.citymesh.com",
     "bc-backup.edpnet.com",
+    "bi.engiem2m.com",
+    "blogs.citymesh.guide",
+    "blogs9.citymesh.guide",
     "issues.edpnet.nl",
     "storing.edpnet.nl"
   ]
