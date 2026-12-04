@@ -2470,6 +2470,8 @@ lunch-api.redbull.com
 lunch-d.redbull.com
 lunch-q.redbull.com
 lunch.redbull.com
+lunchrbcs-api.redbull.com
+lunchrbcs.redbull.com
 lv.redbullna.com
 lyncdiscover.bullidikidz.com
 lyncdiscover.redbullprint.com
@@ -2793,6 +2795,8 @@ mscapi-stage.redbull.com
 mscapi-stage.redbullmediahouse.com
 mscapi.redbullmediahouse.com
 msg-d.redbull.com
+msg-q.redbull.com
+msg.redbull.com
 msoid.lt.redbull.com
 msoid.redbullsailingacademy.com
 msoid.redbullsalzburg.at
@@ -2906,7 +2910,6 @@ nlamsdavr01rb.redbull.com
 nocache-live.wingsforlifeworldrun.com
 notes-1t03zqqknueio-rules.at.redbull.com
 notes-du32aqnmtm9s-rules.redbull.com
-notes.redbull.ru
 notes2.redbull.ru
 notesitaly-q.redbull.com
 notesitaly.redbull.com
@@ -4294,10 +4297,6 @@ rpa-development.app.redbull.com
 rpa.app.redbull.com
 rpa.redbull.ru
 rs.redtech.redbull.com
-rsconnect-new.redbull.com
-rsconnect-old.redbull.com
-rsconnect.redbull.com
-rstudio.redbull.com
 rsvp.events.redbull.com
 ru-vpn01.redbull.com
 rufinance-q.redbull.com
@@ -4919,6 +4918,8 @@ store.redbullracing.com
 storecare-test.redbull.it
 storecare.redbull.it
 storecheck.redbull.com
+storefinder-q.redbull.com
+storefinder.redbull.com
 storelocator.redbull.nl
 storeuniversetoolkit-q.redbull.com
 storeuniversetoolkit.redbull.com
