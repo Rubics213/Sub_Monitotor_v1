@@ -1,11 +1,11 @@
+http://185.29.108.67.bv.edpnet.nl
 http://bc-backup.edpnet.com
+http://fleetucaas.citymeshconnect.com
 http://issues.edpnet.nl
-http://staginglogin.citymesh.net
+http://stagingfleet.citymesh.net
 http://storing.edpnet.nl
 https://0g.citymesh.com
-https://185.29.108.108.bv.edpnet.nl
 https://185.29.108.70.bv.edpnet.nl
-https://185.29.110.75.bv.edpnet.nl
 https://5gjump.citymesh.com
 https://5gsense.citymesh.com
 https://aalst.citymesh.com
@@ -78,7 +78,6 @@ https://ffai.citymesh.com
 https://firmware.ncentric.cloud
 https://flandersexpo.citymesh.com
 https://fleet.citymeshconnect.com
-https://fleetucaas.citymeshconnect.com
 https://flex.citymesh.com
 https://forums.citymesh.guide
 https://fr.citymesh.guide
@@ -86,6 +85,8 @@ https://fr.wiki.edpnet.be
 https://go.citymesh.com
 https://go.edpnet.com
 https://groups.citymesh.guide
+https://hcp.edpnet.be
+https://hcp.edpnet.nl
 https://help.citymesh.guide
 https://helpdesk.citymesh.be
 https://helpdesk.citymesh.com
@@ -94,6 +95,7 @@ https://homepage.citymesh.guide
 https://homepage2.citymesh.guide
 https://hostctl.edpnet.net
 https://hosting.edpnet.net
+https://ignite.edpnet.be
 https://iimahd.citymesh.guide
 https://internet.citymesh.com
 https://ios.es.citymeshconnect.com
@@ -108,13 +110,15 @@ https://knokke-heist-private.citymesh.com
 https://knokke-heist.citymesh.com
 https://kortrijkxpo.citymesh.com
 https://ku1720.citymesh.guide
-https://lg.edpnet.net
+https://lijntest.edpnet.be
 https://linemon.citymesh.com
 https://link.citymesh.com
+https://livechat.citymesh.com
 https://livechat.edpnet.net
 https://loginucaas.citymeshconnect.com
 https://logout.citymesh.com
-https://lxweb1.edpnet.net
+https://lweb04.edpnet.be
+https://lweb05.edpnet.be
 https://mail.edpnet.be
 https://mail.edpnet.nl
 https://matexpo.citymesh.com
@@ -126,7 +130,7 @@ https://mediaserver.safety-drones.com
 https://monitoring.ncentric.cloud
 https://msg-viewer.citymesh.net
 https://my.citymesh.com
-https://my.edpnet.net
+https://my.edpnet.nl
 https://myiot.be
 https://namurexpo.citymesh.com
 https://ncentric.be
@@ -153,11 +157,9 @@ https://portaldev.towereye.be
 https://privacy.citymesh.com
 https://prof.citymesh.guide
 https://projects.citymesh.guide
-https://ps-radiocom.be
 https://ps-radiocom.com
 https://recording.citymeshconnect.com
 https://recordingauth.citymeshconnect.com
-https://redirect.edpnet.be
 https://redirector.edpnet.net
 https://relay.citymesh.be
 https://relay.edpnet.be
@@ -176,6 +178,7 @@ https://sigfox.nl
 https://signage.flex.citymesh.net
 https://smtp.edpnet.nl
 https://softphone.citymeshconnect.com
+https://speedtest.edpnet.be
 https://ss.citymesh.guide
 https://ssl4all-1.le.ssl.lxextweb.edpnet.net
 https://ssl4all-1.le.ssl.lxweb1.edpnet.net
@@ -349,11 +352,12 @@ https://ssl4all-88.le.ssl.lxweb1.edpnet.net
 https://ssl4all-91.le.ssl.lxweb1.edpnet.net
 https://ssl4all-94.le.ssl.lxweb1.edpnet.net
 https://ssl4all-97.le.ssl.lxweb1.edpnet.net
-https://stagingfleet.citymesh.net
+https://staginglogin.citymesh.net
 https://stagingrecord.citymesh.net
 https://stagingrecordauth.citymesh.net
 https://stagingsoft.citymesh.net
 https://static.ncentric.cloud
+https://status.citymesh.com
 https://stop.citymesh.com
 https://stop.edpnet.net
 https://storefront.edpnet.be
@@ -362,11 +366,9 @@ https://support.0g.citymesh.com
 https://support.citymesh.be
 https://support.citymesh.com
 https://support.edpnet.be
-https://support.edpnet.net
 https://support.engiem2m.com
 https://symposium.citymesh.guide
 https://tech-radar.citymesh.io
-https://testdeligne.edpnet.be
 https://thingsboard.citymesh.com
 https://towereye.be
 https://towereye.eu
@@ -384,7 +386,6 @@ https://viewer.safety-drones.com
 https://vpbx.edpnet.net
 https://vpn.ncentric.cloud
 https://webmail.edpnet.be
-https://webmail.edpnet.net
 https://webmail.edpnet.nl
 https://whoami.citymesh.guide
 https://wifilab.be
@@ -394,7 +395,6 @@ https://wildcard.edpnet.com
 https://wr-backupa.edpnet.com
 https://www.5gjump.citymesh.com
 https://www.biotechnology-citymesh.com
-https://www.citymesh-connect.be
 https://www.citymesh-connect.com
 https://www.citymesh.be
 https://www.citymesh.com
@@ -402,7 +402,6 @@ https://www.citymesh.eu
 https://www.citymesh.fr
 https://www.citymesh.net
 https://www.citymesh.nl
-https://www.citymeshconnect.be
 https://www.citymeshconnect.com
 https://www.connectingsenses.be
 https://www.connectingsenses.com
@@ -427,3 +426,4 @@ https://www.wifilab.be
 https://www.wildcard.edpnet.com
 https://www5b.citymesh.guide
 https://www5d.citymesh.guide
+https://xml.edpnet.be
