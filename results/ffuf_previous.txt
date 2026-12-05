@@ -1,15 +1,1 @@
-https://auth.citymesh.com/.well-known/jwks.json [200]
-https://auth.citymesh.com/.well-known/oauth-authorization-server [200]
-https://auth.citymesh.com/.well-known/openid-configuration [200]
-https://auth.citymesh.com/device [307] -> /error?error=Device%20request%20not%20available&error_description=The%20device%20verification%20link%20is%20missing%20its%20challenge.%20Restart%20the%20flow%20on%20your%20device%20and%20try%20again.
-https://auth.citymesh.com/error [200]
-https://auth.citymesh.com/recovery [200]
-https://auth.citymesh.com/registration [307] -> https://auth.citymesh.com/self-service/registration/browser
-https://auth.citymesh.com/schemas [200]
-https://auth.citymesh.com/session [307] -> /ui/settings
-https://auth.citymesh.com/settings [307] -> https://auth.citymesh.com/self-service/settings/browser
-https://backup.edpnet.com/.well-known/openid-configuration [200]
-https://backup.edpnet.com/bc [302] -> https://backup.edpnet.com/ui/
-https://backup.edpnet.com/docs [301] -> http://backup.edpnet.com/api/cyberpsa/docs
-https://backup.edpnet.com/mc [200]
-https://backup.edpnet.com/ui [302] -> https://backup.edpnet.com/api/2/idp/authorize?client_id=f315bcb1-cda1-52f8-9b71-6ba7fea25ae7&redirect_uri=%2Fbc%2Fapi%2Fgateway%2Fcb&response_type=code&scope=offline_access+openid+profile+email&state=%252Fui&nonce=igqlwmsllvvcjosocrlivwiy
+https://campusinsight.citymesh.com/favicon.ico [302] -> /homeportalwebsite/logo/logo_huawei.ico
