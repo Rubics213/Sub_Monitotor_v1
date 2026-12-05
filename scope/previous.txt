@@ -1857,6 +1857,8 @@ genai-q.redbull.com
 genai-s.redbull.com
 genai.redbull.com
 germany.redbull.com
+ges-mcp-staging.redbull.com
+ges-mcp.redbull.com
 getredbulletin.ch
 getredbulletin.com
 getyourwings.redbull.co.uk
@@ -2359,6 +2361,8 @@ lightbox.redbull.se
 lighthouse-q.redbull.com
 lighthouse-s.redbull.com
 lighthouse.redbull.com
+liiinks-staging.redbull.com
+liiinks.redbull.com
 linda.redbull.com
 link.career.redbull.com
 link.reclbull.com
@@ -3067,6 +3071,7 @@ origin-inception.redbullmediahouse.com
 origin-infonet-relaunch.redbull.com
 origin-infonet-staging.redbull.com
 origin-infonet.redbull.com
+origin-investmentfee-d.redbull.com
 origin-issues-q.redbull.com
 origin-issues.redbull.com
 origin-it-showroom-q.redbull.com
@@ -4276,6 +4281,7 @@ rm.redbullgmoinfo.com
 rm.redbullmediahouse.com
 rm.redbullshop.com
 rm.redbullshopus.com
+rm.wingsforlifeworldrun.com
 rma-instant-dispatcher-staging.redbull.com
 rma-instant-dispatcher.redbull.com
 rma-preview-staging.redbull.com
