@@ -1,11 +1,12 @@
 {
-  "updated": "2026-12-04T15:23:04+00:00",
+  "updated": "2026-12-05T15:56:27+00:00",
   "scanned": [
     "0g.citymesh.com",
     "185.29.108.108.bv.edpnet.nl",
     "185.29.108.215.bv.edpnet.nl",
     "185.29.108.232.bv.edpnet.nl",
     "185.29.108.246.bv.edpnet.nl",
+    "185.29.108.70.bv.edpnet.nl",
     "185.29.110.75.bv.edpnet.nl",
     "212.71.6.34.fixedpower.by.edpnet.be",
     "222.citymesh.guide",
@@ -36,8 +37,18 @@
     "bauhuis.citymesh.com",
     "bc-backup.edpnet.com",
     "bi.engiem2m.com",
+    "biotechnology-citymesh.com",
     "blogs.citymesh.guide",
     "blogs9.citymesh.guide",
+    "bmcc.citymesh.com",
+    "brand.citymesh.com",
+    "campusinsight.citymesh.com",
+    "chat.citymesh.com",
+    "citymesh-combell.edpnet.com",
+    "citymesh-combell5.edpnet.com",
+    "citymesh-combellvq.edpnet.com",
+    "citymesh-connect.be",
+    "citymesh-connect.com",
     "citymesh.net",
     "citymeshconnect.be",
     "connectingsenses.com",
@@ -49,6 +60,7 @@
     "forums.citymesh.guide",
     "groups.citymesh.guide",
     "issues.edpnet.nl",
+    "staginglogin.citymesh.net",
     "storing.edpnet.nl"
   ]
 }
