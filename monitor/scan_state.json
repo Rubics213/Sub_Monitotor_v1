@@ -1,12 +1,14 @@
 {
-  "updated": "2026-12-05T15:56:27+00:00",
+  "updated": "2026-12-06T15:58:02+00:00",
   "scanned": [
     "0g.citymesh.com",
     "185.29.108.108.bv.edpnet.nl",
+    "185.29.108.150.bv.edpnet.nl",
     "185.29.108.215.bv.edpnet.nl",
     "185.29.108.232.bv.edpnet.nl",
     "185.29.108.246.bv.edpnet.nl",
     "185.29.108.70.bv.edpnet.nl",
+    "185.29.109.71.bv.edpnet.nl",
     "185.29.110.75.bv.edpnet.nl",
     "212.71.6.34.fixedpower.by.edpnet.be",
     "222.citymesh.guide",
@@ -49,7 +51,15 @@
     "citymesh-combellvq.edpnet.com",
     "citymesh-connect.be",
     "citymesh-connect.com",
+    "citymesh.be",
+    "citymesh.com",
+    "citymesh.edpnet.com",
+    "citymesh.eu",
+    "citymesh.fr",
+    "citymesh.guide",
+    "citymesh.io",
     "citymesh.net",
+    "citymesh.nl",
     "citymeshconnect.be",
     "connectingsenses.com",
     "drones.citymesh.com",
@@ -57,10 +67,12 @@
     "edpnet.net",
     "edpnet.nl",
     "expohasselt.citymesh.com",
+    "fleetucaas.citymeshconnect.com",
     "forums.citymesh.guide",
     "groups.citymesh.guide",
     "issues.edpnet.nl",
     "staginglogin.citymesh.net",
-    "storing.edpnet.nl"
+    "storing.edpnet.nl",
+    "wildcard.ctmsh.co"
   ]
 }
