@@ -1,10 +1,6 @@
-b9b8f114c58d3ea37f75216550a0f6c5022885f9|https://mail.edpnet.nl/plugins/jqueryui/js/jquery-ui.min.js?s=1748763912
-e3ba4c7d1a8876090756fd31715b4f6af6fd649e|https://mail.edpnet.nl/plugins/xskin/../xframework/assets/bower_components/js-cookie/src/js.cookie.js?s=1727776208
-b5c6b427c2cd529db0a62e7da6471551aeb4076e|https://mail.edpnet.nl/plugins/xskin/../xframework/assets/scripts/framework.min.js?s=1770636233
-ff2e8c50c0adbf31c6594ea1f7af8fe8c1619909|https://mail.edpnet.nl/plugins/xskin/assets/scripts/larry_desktop.min.js?s=1727776208
-3ebd412c919492f29f675e5b93c033c3b5207640|https://mail.edpnet.nl/plugins/xskin/assets/scripts/xskin.min.js?s=1770636235
-646cf718cd7814c1fdbfc88b63457412e66e85e8|https://mail.edpnet.nl/program/js/app.min.js?s=1779613305
-91ccde7be0285350041d941354bfff69ed55f169|https://mail.edpnet.nl/program/js/common.min.js?s=1748763912
-12f2612174d39a99b21379af57b5374ab4efdb55|https://mail.edpnet.nl/program/js/jquery.min.js?s=1748763914
-36f532887c2bf6bc7bdd06e68e96eafe2051a5f7|https://mail.edpnet.nl/program/js/jstz.min.js?s=1748763914
-4a44c5e7eb2f64e9f7c21a37f564fe876ee83923|https://mail.edpnet.nl/skins/larry/ui.min.js?s=1699704278
+90e3ab561698d23142fe607ba9af52e9d092df89|https://api.mapbox.com/mapbox-gl-js/v2.7.0/mapbox-gl.js
+9f014f0b077751789367b62e0178db08d183a4ec|https://cdn.jsdelivr.net/npm/@finsweet/cookie-consent@1/fs-cc.js
+5106caa448beafe8145d0e3d96764e1cc89d9713|https://cdn.prod.website-files.com/663d174c63be0bad6e55b694/js/5g-sense.2e209d83.f9a0ad07af90b61f.js
+fd1ce2d8e0999d8279b32211977bddeb04aed0d5|https://cdn.prod.website-files.com/663d174c63be0bad6e55b694/js/5g-sense.schunk.36b8fb49256177c8.js
+c8e1c8b386dc5b7a9184c763c88d19a346eb3342|https://d3e54v103j8qbb.cloudfront.net/js/jquery-3.5.1.min.dc5e7f18c8.js?site=663d174c63be0bad6e55b694
+50f795564492991a16f8c106c73913f15e0c5726|https://use.typekit.net/nkz3ccx.js
