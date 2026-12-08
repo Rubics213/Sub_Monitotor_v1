@@ -438,7 +438,6 @@ auth-staging.redbullcontentpool.com
 auth.commercial-staging.redbullracing.com
 auth.commercial.redbullracing.com
 auth.flugplan.redbull.com
-auth.myexperience.redbull.com
 auth.partners-staging.redbullracing.com
 auth.partners.redbullracing.com
 auth.rbng.redbull.com
@@ -794,7 +793,6 @@ chat.redbullusa.com
 cheerme.wingsforlifeworldrun.com
 chi-tr.redtech.redbull.com
 chondrit-tr.redtech.redbull.com
-christmas-flugtag.redbull.com
 chromecast-staging.redbull.com
 chromecast.redbull.com
 ciam-design.redbull.com
@@ -5281,6 +5279,9 @@ vleugels.redbull.nl
 vm-staging.redbullmediahouse.com
 vm.redbullmediahouse.com
 vod.stream.redbulletin.com
+volumeplanning-d.redbull.com
+volumeplanning-q.redbull.com
+volumeplanning.redbull.com
 von0auf100.redbull.de
 vote.redbullbcone.com
 vpn.microsites.redbull.com
