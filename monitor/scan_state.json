@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T20:13:37+00:00",
+  "updated": "2026-12-08T19:04:08+00:00",
   "scanned": [
     "0g.citymesh.com",
     "185.29.108.108.bv.edpnet.nl",
@@ -76,14 +76,26 @@
     "drones.citymesh.com",
     "e.citymesh.guide",
     "edpnet.be",
+    "edpnet.com",
     "edpnet.net",
     "edpnet.nl",
+    "en.wiki.edpnet.be",
+    "engiem2m.com",
+    "es.citymesh.guide",
     "expohasselt.citymesh.com",
+    "extra.citymesh.com",
+    "extra.edpnet.net",
+    "feeds.citymesh.guide",
+    "ffai-alerts.citymesh.com",
+    "ffai-summary.citymesh.com",
+    "ffai.citymesh.com",
+    "firmware.ncentric.cloud",
     "fleetucaas.citymeshconnect.com",
     "forums.citymesh.guide",
     "groups.citymesh.guide",
     "issues.edpnet.nl",
     "staginglogin.citymesh.net",
+    "stagingsoft.citymesh.net",
     "storing.edpnet.nl",
     "wildcard.ctmsh.co"
   ]
