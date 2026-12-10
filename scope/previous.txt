@@ -57,6 +57,10 @@ accountsdev.redbullracing.com
 accountsstage.redbull.com
 accountsstage.redbullracing.com
 accreditation.redbullring.com
+acis-api-aro-d.redbull.com
+acis-api-aro-q.redbull.com
+acis-api-aro-s.redbull.com
+acis-api-aro.redbull.com
 acis-api-d.redbull.com
 acis-api-q.redbull.com
 acis-api.redbull.com
@@ -3497,6 +3501,7 @@ prod-redportpbwp-headless.redbull.com
 prod-redportpbwp-sso.redbull.com
 prod-redportpbwp.redbull.com
 prod-redportpcrmp.redbull.com
+prod-redportperpp-headless.redbull.com
 prod-redportperpp.redbull.com
 prod-redportpfrp.redbull.com
 prod-redportpfsp.redbull.com
@@ -4739,6 +4744,7 @@ stage-redportqbwq-sso.redbull.com
 stage-redportqbwq.redbull.com
 stage-redportqcrmq.redbull.com
 stage-redportqcrms.redbull.com
+stage-redportqerpq-headless.redbull.com
 stage-redportqerpq.redbull.com
 stage-redportqfsq.redbull.com
 stage-redportqgtsq.redbull.com
