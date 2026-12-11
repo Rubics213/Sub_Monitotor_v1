@@ -1,43 +1,20 @@
-https://analyticsucaas.citymeshconnect.com/Help [302] -> /?ReturnUrl=%2fHelp
-https://analyticsucaas.citymeshconnect.com/app_browsers [302] -> /Error?aspxerrorpath=/app_browsers
-https://analyticsucaas.citymeshconnect.com/app_code [302] -> /Error?aspxerrorpath=/app_code
-https://analyticsucaas.citymeshconnect.com/app_data [302] -> /Error?aspxerrorpath=/app_data
-https://analyticsucaas.citymeshconnect.com/app_themes [302] -> /Error?aspxerrorpath=/app_themes
-https://analyticsucaas.citymeshconnect.com/aux [302] -> /Error?aspxerrorpath=/aux
-https://analyticsucaas.citymeshconnect.com/bin [302] -> /Error?aspxerrorpath=/bin
-https://analyticsucaas.citymeshconnect.com/clear [302] -> /
-https://analyticsucaas.citymeshconnect.com/client [302] -> /?ReturnUrl=%2fclient
-https://analyticsucaas.citymeshconnect.com/com1 [302] -> /Error?aspxerrorpath=/com1
-https://analyticsucaas.citymeshconnect.com/com2 [302] -> /Error?aspxerrorpath=/com2
-https://analyticsucaas.citymeshconnect.com/com3 [302] -> /Error?aspxerrorpath=/com3
-https://analyticsucaas.citymeshconnect.com/com4 [302] -> /Error?aspxerrorpath=/com4
-https://analyticsucaas.citymeshconnect.com/con [302] -> /Error?aspxerrorpath=/con
-https://analyticsucaas.citymeshconnect.com/config [302] -> /Error?aspxerrorpath=/config
-https://analyticsucaas.citymeshconnect.com/disclaimer [302] -> /?ReturnUrl=%2fdisclaimer
-https://analyticsucaas.citymeshconnect.com/error [200]
-https://analyticsucaas.citymeshconnect.com/help [302] -> /?ReturnUrl=%2fhelp
-https://analyticsucaas.citymeshconnect.com/hooks [302] -> /Error?aspxerrorpath=/hooks
-https://analyticsucaas.citymeshconnect.com/lost+found [302] -> /Error?aspxerrorpath=/lost+found
-https://analyticsucaas.citymeshconnect.com/lpt1 [302] -> /Error?aspxerrorpath=/lpt1
-https://analyticsucaas.citymeshconnect.com/lpt2 [302] -> /Error?aspxerrorpath=/lpt2
-https://analyticsucaas.citymeshconnect.com/message [200]
-https://analyticsucaas.citymeshconnect.com/nul [302] -> /Error?aspxerrorpath=/nul
-https://analyticsucaas.citymeshconnect.com/plugins [302] -> /Error?aspxerrorpath=/plugins
-https://analyticsucaas.citymeshconnect.com/prn [302] -> /Error?aspxerrorpath=/prn
-https://analyticsucaas.citymeshconnect.com/render/https://www.google.com [302] -> /Error?aspxerrorpath=/render/https:/www.google.com
-https://analyticsucaas.citymeshconnect.com/reports [302] -> /?ReturnUrl=%2freports
-https://analyticsucaas.citymeshconnect.com/sections [302] -> /?ReturnUrl=%2fsections
-https://analyticsucaas.citymeshconnect.com/signout [302] -> /?ReturnUrl=%2fsignout
-https://analyticsucaas.citymeshconnect.com/sso [302] -> /ErrorMessage?code=400&desc=Missing+or+invalid+query+parameters&ec=954000
-https://analyticsucaas.citymeshconnect.com/start [302] -> /?ReturnUrl=%2fstart
-https://analyticsucaas.citymeshconnect.com/tools [302] -> /?ReturnUrl=%2ftools
-https://analyticsucaas.citymeshconnect.com/unsubscribe [200]
-https://ignite.edpnet.be/Contact [200]
-https://ignite.edpnet.be/Services [200]
-https://ignite.edpnet.be/adsl [200]
-https://ignite.edpnet.be/contact [200]
-https://ignite.edpnet.be/order [200]
-https://ignite.edpnet.be/services [200]
-https://ignite.edpnet.be/survey [200]
-https://ignite.edpnet.be/tools [200]
-https://ignite.edpnet.be/voip [200]
+http://185.29.108.246.bv.edpnet.nl/api [301] -> /#!/api
+http://185.29.108.246.bv.edpnet.nl/index.html [200]
+http://185.29.108.246.bv.edpnet.nl/ping [200]
+https://citymesh.com/.well-known/security.txt [200]
+https://citymesh.com/conditions [301] -> https://citymesh.com/legal/conditions
+https://citymesh.com/cookies [301] -> https://citymesh.com/legal/cookie-policy
+https://citymesh.com/events [307] -> https://citymesh.com/nl/markets/events-festivals
+https://citymesh.com/privacy [301] -> https://citymesh.com/legal/privacy-policy
+https://citymesh.com/referral [301] -> https://citymesh.com/connections
+https://citymesh.edpnet.com/0 [200]
+https://citymesh.edpnet.com/Home [200]
+https://citymesh.edpnet.com/comment-page-1 [301] -> https://citymesh.edpnet.com/
+https://citymesh.edpnet.com/embed [200]
+https://citymesh.edpnet.com/home [200]
+https://citymesh.edpnet.com/index.php [200]
+https://citymesh.edpnet.com/page1 [200]
+https://citymesh.edpnet.com/page2 [200]
+https://citymesh.edpnet.com/render/https://www.google.com [301] -> https://citymesh.edpnet.com/render/https:/www.google.com
+https://citymesh.edpnet.com/rss [301] -> https://citymesh.edpnet.com/feed/
+https://citymesh.edpnet.com/rss2 [301] -> https://citymesh.edpnet.com/feed/
