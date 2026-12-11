@@ -978,6 +978,8 @@ continuethezeroexcuseschallenge.redbull.com
 continuethezeromissedworkoutschallenge.redbull.com
 contractcreator-q.redbull.com
 contractcreator.redbull.com
+contributions-d.redbull.com
+contributions.redbull.com
 conversations-q.redbull.com
 conversations.redbull.com
 convex-api.cep-q.redbull.com
@@ -2945,6 +2947,8 @@ ns2.lan.us.redbull.com
 ntn-q.redbull.com
 ntn.redbull.com
 nutrition.rbleipzig.com
+ny-contributions-d.redbull.com
+ny-contributions.redbull.com
 nygw.redbullusa.com
 nynl.redbullna.com
 nynl.redbullusa.com
@@ -3841,7 +3845,6 @@ rbskr.redbull.de
 rbsm-signage.redbull.com
 rbsoapbox.redbullusa.com
 rbsoccer.redbull.com
-rbsportal.redbullsalzburg.at
 rbspxml.redbull.com
 rbsv-d.redbulls.com
 rbtvbanner.redbull.com.gr
@@ -4976,6 +4979,7 @@ sts-q.fed.redbull.com
 sts.fed.redbull.com
 studenter.redbull.no
 studentmarketeer.redbull.com
+studioproduct.redbull.com
 studygame.redbull.az
 studying.redbull.be
 studying.redbull.ca
