@@ -1,20 +1,16 @@
-http://185.29.108.246.bv.edpnet.nl/api [301] -> /#!/api
-http://185.29.108.246.bv.edpnet.nl/index.html [200]
-http://185.29.108.246.bv.edpnet.nl/ping [200]
-https://citymesh.com/.well-known/security.txt [200]
-https://citymesh.com/conditions [301] -> https://citymesh.com/legal/conditions
-https://citymesh.com/cookies [301] -> https://citymesh.com/legal/cookie-policy
-https://citymesh.com/events [307] -> https://citymesh.com/nl/markets/events-festivals
-https://citymesh.com/privacy [301] -> https://citymesh.com/legal/privacy-policy
-https://citymesh.com/referral [301] -> https://citymesh.com/connections
-https://citymesh.edpnet.com/0 [200]
-https://citymesh.edpnet.com/Home [200]
-https://citymesh.edpnet.com/comment-page-1 [301] -> https://citymesh.edpnet.com/
-https://citymesh.edpnet.com/embed [200]
-https://citymesh.edpnet.com/home [200]
-https://citymesh.edpnet.com/index.php [200]
-https://citymesh.edpnet.com/page1 [200]
-https://citymesh.edpnet.com/page2 [200]
-https://citymesh.edpnet.com/render/https://www.google.com [301] -> https://citymesh.edpnet.com/render/https:/www.google.com
-https://citymesh.edpnet.com/rss [301] -> https://citymesh.edpnet.com/feed/
-https://citymesh.edpnet.com/rss2 [301] -> https://citymesh.edpnet.com/feed/
+https://auth.citymesh.com/.well-known/jwks.json [200]
+https://auth.citymesh.com/.well-known/oauth-authorization-server [200]
+https://auth.citymesh.com/.well-known/openid-configuration [200]
+https://auth.citymesh.com/device [307] -> /error?error=Device%20request%20not%20available&error_description=The%20device%20verification%20link%20is%20missing%20its%20challenge.%20Restart%20the%20flow%20on%20your%20device%20and%20try%20again.
+https://auth.citymesh.com/error [200]
+https://auth.citymesh.com/recovery [200]
+https://auth.citymesh.com/registration [307] -> https://auth.citymesh.com/self-service/registration/browser
+https://auth.citymesh.com/schemas [200]
+https://auth.citymesh.com/session [307] -> /ui/settings
+https://auth.citymesh.com/settings [307] -> https://auth.citymesh.com/self-service/settings/browser
+https://backup.edpnet.com/.well-known/openid-configuration [200]
+https://backup.edpnet.com/bc [302] -> https://backup.edpnet.com/ui/
+https://backup.edpnet.com/docs [301] -> http://backup.edpnet.com/api/cyberpsa/docs
+https://backup.edpnet.com/mc [200]
+https://backup.edpnet.com/ui [302] -> https://backup.edpnet.com/api/2/idp/authorize?client_id=f315bcb1-cda1-52f8-9b71-6ba7fea25ae7&redirect_uri=%2Fbc%2Fapi%2Fgateway%2Fcb&response_type=code&scope=offline_access+openid+profile+email&state=%252Fui&nonce=bkvwrvqaqpzyxuibzbocictu
+https://campusinsight.citymesh.com/favicon.ico [302] -> /homeportalwebsite/logo/logo_huawei.ico
