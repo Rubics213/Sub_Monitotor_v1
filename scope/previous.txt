@@ -542,7 +542,6 @@ bi-landingzone.redbull.com
 bib.wingsforlifeworldrun.com
 bike.redbull.com
 billagface.redbull.sk
-bio.redbullsalzburg.at
 biometria.redbullbragantino.com
 bireports-api-d.redbull.com
 bireports-api-q.redbull.com
