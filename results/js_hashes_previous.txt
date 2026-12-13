@@ -1,5 +1,7 @@
-ce7c1c2f183d6c037e9521db1d6c9bb956964502|https://hcp.edpnet.net/js/ajax.js?v=4033248036
-276c87ff3e1e3155679c318938e74e5c1b76d809|https://hcp.edpnet.net/js/jquery.min.js?v=1105402155
-fb117e1804b15b020658c290ea941160097d62e4|https://hcp.edpnet.net/js/sha256.js?v=394378578
-b942f76263347ca74f71ac39fb6fc9b7ff4000f8|https://hcp.edpnet.net/js/tooltipster.bundle.min.js?v=2332839891
-106a6d12f2fbe18a03b27a0796a6dbf372faff56|https://www.google.com/recaptcha/api.js
+5add39579d49b3423c1f71311a4a19ea9346c217|http://185.29.108.232.bv.edpnet.nl/js/base.js
+28f32f58923ec2e4a0ff6a6f324a77f80de009fe|http://185.29.108.232.bv.edpnet.nl/js/formatCSP.js
+4b0d429221586d2927d1dd519d478004bf21aab1|http://185.29.108.232.bv.edpnet.nl/js/index.39db3b8b.js
+eef59d3dfa4e46922a3424075526b3ad7d42e94a|http://185.29.108.232.bv.edpnet.nl/js/minJS/jsencrypt.min.js
+3eb6937c3b4b98fe7f89de0d4bac08aa2278e77a|http://185.29.108.232.bv.edpnet.nl/js/ui.2118a114.js
+3d0fa88d42687ba5f3b753b08be36ade6f726c79|http://185.29.108.232.bv.edpnet.nl/js/vendor.90356a8d.js
+f8251e9c36ba276aafdd8157a745dcf3cda9ef31|http://185.29.108.232.bv.edpnet.nl/js/xmljson.js
