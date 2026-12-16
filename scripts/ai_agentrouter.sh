@@ -59,10 +59,10 @@ agentrouter_complete() {
       return 0
     fi
 
-    resp=$(curl -s --max-time 90 -X POST "$base/chat/completions" \
+    resp=$(curl -sS --max-time 90 -X POST "$base/chat/completions" \
       -H "Content-Type: application/json" \
       -H "Authorization: Bearer $AGENTROUTER_API_KEY" \
-      -d "$payload")
+      -d "$payload" || true)
 
     out=$(printf '%s' "$resp" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
 
