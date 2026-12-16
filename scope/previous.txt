@@ -57,9 +57,6 @@ accountsdev.redbullracing.com
 accountsstage.redbull.com
 accountsstage.redbullracing.com
 accreditation.redbullring.com
-acis-api-aro-d.redbull.com
-acis-api-aro-q.redbull.com
-acis-api-aro-s.redbull.com
 acis-api-aro.redbull.com
 acis-api-d-aro.redbull.com
 acis-api-d.redbull.com
@@ -821,9 +818,10 @@ click2.redbullmediapitch.com
 clickemailmkt.redbullshop.com.br
 clientntp.redbull.com
 cliffdiving.redbull.com
-clockwork-d.redbull.com
-clockwork-q.redbull.com
 clockwork.redbull.com
+clockworkmh-d.redbull.com
+clockworkmh-q.redbull.com
+clockworkmh.redbull.com
 cloudbeaver-aro-d.redbull.com
 cm-preview.redbull.com
 cm.redbull.com
@@ -1035,7 +1033,6 @@ cosmos-next-runtime.redbull.design
 cosmos.redbull.design
 coverage.redbull.com
 coveragedb-backoffice.redbull.com
-coveragedb-helpcenter.redbull.com
 coveragedb-impm.redbull.com
 coveragedb-mmas.redbull.com
 coveragedb-uploadcenter.redbull.com
@@ -4193,7 +4190,6 @@ redbulluat.bulls-i.co.in
 redbulluatapi.bulls-i.co.in
 redbulluatfinal.bulls-i.co.in
 redbullunforeseenla.redbull.com
-redbullunforeseenquiz.redbull.com
 redbullusa.com
 redbullwiki.com
 redbullwingscup.com
