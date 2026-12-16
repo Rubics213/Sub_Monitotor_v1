@@ -44,7 +44,13 @@ agentrouter_complete() {
   if [ -n "${AGENTROUTER_MODEL:-}" ]; then
     models+=("$AGENTROUTER_MODEL")
   fi
-  models+=("gpt-4o" "glm-4.5-air" "claude-sonnet-4-5-20250929")
+  # Model ids from the relay's own public catalog (GET /api/pricing on the
+  # console host, 2026-12-16): deepseek-v4.1-flash is the only one enabled for
+  # the default group; the gemini ones need a neon/core/svip group. Their
+  # announcements say that when the Claude/GPT pools are dry the documented
+  # fallback is DeepSeek, so it leads. gpt-4o is a long-shot generic id kept
+  # last in case the catalog changes.
+  models+=("deepseek-v4.1-flash" "gemini-4-neon" "gemini-4-carbon" "gemini-4-neon1" "gpt-4o")
 
   for model in "${models[@]}"; do
     if ! payload=$(jq -n --arg m "$model" --arg text "$prompt" \
