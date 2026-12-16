@@ -61,6 +61,7 @@ _ai_trim_key() {
 }
 
 for _ai_key in GEMINI_API_KEY GEMINI_API_KEY_2 GEMINI_API_KEY_3 \
+               AGENTROUTER_API_KEY \
                DEEPSEEK_API_KEY \
                COHERE_API_KEY COHERE_API_KEY_2 COHERE_API_KEY_3; do
   _ai_trim_key "$_ai_key"
@@ -70,4 +71,4 @@ unset _ai_key
 # Lengths only - never the values. A key that survives trimming but is still
 # rejected is a key problem (revoked, wrong project, quota), not a transport
 # problem, and the provider's own error message will say which.
-echo "ai_keys: gemini=${#GEMINI_API_KEY} deepseek=${#DEEPSEEK_API_KEY} cohere=${#COHERE_API_KEY} chars"
+echo "ai_keys: gemini=${#GEMINI_API_KEY} agentrouter=${#AGENTROUTER_API_KEY} deepseek=${#DEEPSEEK_API_KEY} cohere=${#COHERE_API_KEY} chars"

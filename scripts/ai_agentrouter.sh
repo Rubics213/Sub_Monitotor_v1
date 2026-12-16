@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# OpenAI-compatible chat completion through AgentRouter.
+#
+# Sourced by the AI steps, which then do:
+#
+#   SUMMARY=$(agentrouter_complete "$PROMPT_TEXT")
+#
+# Empty output means every model failed; the caller falls through to the next
+# tier. Diagnostics go to stderr so the caller's command substitution stays
+# clean, and GitHub captures both streams in the job log anyway.
+#
+# Env
+#   AGENTROUTER_API_KEY   required; supplied by the workflow from a secret
+#   AGENTROUTER_BASE_URL  default https://agentrouter.org/v1
+#                         (co.agentrouter.org/v1 is the same service; set the
+#                          repo variable AGENTROUTER_BASE_URL to switch)
+#   AGENTROUTER_MODEL     preferred model id, tried first; set the repo
+#                         variable AGENTROUTER_MODEL once we know which ids
+#                         the key can call
+#
+# Why a model list instead of one model: agentrouter.org is a free relay where
+# each model has its own shared "budget pool" that can be exhausted
+# independently (HTTP 402 "Budget pool quota has been exhausted" - a global
+# per-model cap, not the account balance). The documented remedy is to switch
+# model or retry later, so the tier walks a short list. A 401 is different: the
+# key itself is rejected, and no other model id can fix that, so the walk stops
+# immediately instead of burning four identical failures.
+#
+# The response shape is plain OpenAI: .choices[0].message.content.
+
+agentrouter_complete() {
+  local prompt="${1:-}"
+  local base model resp out payload
+  local models=()
+
+  if [ -z "${AGENTROUTER_API_KEY:-}" ]; then
+    echo "agentrouter: AGENTROUTER_API_KEY is empty - tier skipped" >&2
+    return 0
+  fi
+
+  base="${AGENTROUTER_BASE_URL:-https://agentrouter.org/v1}"
+  base="${base%/}"
+
+  if [ -n "${AGENTROUTER_MODEL:-}" ]; then
+    models+=("$AGENTROUTER_MODEL")
+  fi
+  models+=("gpt-4o" "glm-4.5-air" "claude-sonnet-4-5-20250929")
+
+  for model in "${models[@]}"; do
+    if ! payload=$(jq -n --arg m "$model" --arg text "$prompt" \
+        '{model: $m, messages: [{role: "user", content: $text}]}'); then
+      echo "agentrouter: jq failed to build the payload" >&2
+      return 0
+    fi
+
+    resp=$(curl -s --max-time 90 -X POST "$base/chat/completions" \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $AGENTROUTER_API_KEY" \
+      -d "$payload")
+
+    out=$(printf '%s' "$resp" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
+
+    if [ -n "$out" ]; then
+      echo "agentrouter: ok with $model at $base" >&2
+      printf '%s' "$out"
+      return 0
+    fi
+
+    echo "agentrouter: $model failed: $(printf '%.240s' "$resp")" >&2
+
+    case "$resp" in
+      *UNAUTHENTICATED*|*unauthorized_client*|*'"code":401'*|*'Invalid API Key'*)
+        echo "agentrouter: key rejected (401) - not trying more models" >&2
+        return 0
+        ;;
+    esac
+  done
+
+  return 0
+}
