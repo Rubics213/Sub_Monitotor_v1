@@ -72,6 +72,19 @@ agentrouter_complete() {
       return 0
     fi
 
+    # Edge block, not an API error. agentrouter.org sits behind Aliyun WAF,
+    # which serves an HTML challenge page to GitHub-hosted runners (Azure IP
+    # ranges) before the request ever reaches the gateway - the smoke probe saw
+    # exactly that (<meta name="aliyun_waf_aa">). Trying other model ids from
+    # here cannot help, and neither can the key, so stop with a clear reason.
+    case "$resp" in
+      *aliyun_waf*|*'<!doctype'*|*'<!DOCTYPE'*|*'<html'*|*'<HTML'*)
+        echo "agentrouter: edge returned HTML (WAF/challenge), not the API - $base is not reachable from this runner" >&2
+        echo "agentrouter: this is an IP/network block, not a key or model problem; falling through" >&2
+        return 0
+        ;;
+    esac
+
     echo "agentrouter: $model failed: $(printf '%.240s' "$resp")" >&2
 
     case "$resp" in

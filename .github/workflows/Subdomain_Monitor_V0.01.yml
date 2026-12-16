@@ -180,6 +180,13 @@ jobs:
           BASE="${AGENTROUTER_BASE_URL:-https://agentrouter.org/v1}"
           BASE="${BASE%/}"
           BODY=$(curl -s --max-time 20 "$BASE/models" -H "Authorization: Bearer $AGENTROUTER_API_KEY")
+          case "$BODY" in
+            *aliyun_waf*|*'<!doctype'*|*'<!DOCTYPE'*|*'<html'*)
+              echo "AgentRouter base: $BASE"
+              echo "::warning::AgentRouter answered with an HTML/WAF page from this runner (Aliyun WAF), not JSON - edge block, not a key or model problem. The relay is unreachable from GitHub-hosted runners."
+              exit 0
+              ;;
+          esac
           COUNT=$(printf '%s' "$BODY" | jq -r '.data | length' 2>/dev/null || echo 0)
           echo "AgentRouter base: $BASE"
           echo "Models visible to this key: ${COUNT:-0}"
