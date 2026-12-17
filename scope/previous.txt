@@ -1255,6 +1255,7 @@ dev.api.axess.rbleipzig.com
 dev.api.b2b-approval-portal.rbleipzig.com
 dev.api.flash-upload.rbleipzig.com
 dev.api.flashzone.rbleipzig.com
+dev.api.kitchen.rbleipzig.com
 dev.api.lineup-it.rbleipzig.com
 dev.api.mixedzone.rbleipzig.com
 dev.api.ofc.rbleipzig.com
@@ -1270,6 +1271,7 @@ dev.b2b-approval-portal.rbleipzig.com
 dev.ecrbs.redbulls.com
 dev.flash-upload.rbleipzig.com
 dev.flashzone.rbleipzig.com
+dev.kitchen.rbleipzig.com
 dev.lineup-it.rbleipzig.com
 dev.login.rbleipzig.com
 dev.mixedzone.rbleipzig.com
@@ -3093,6 +3095,8 @@ origin-jira-q.redbullmediahouse.com
 origin-jira-wiki.redbullmediahouse.com
 origin-jira.redbullmediahouse.com
 origin-js.microsites.redbull.com
+origin-klara-d.redbull.com
+origin-klara-q.redbull.com
 origin-launchpad.redbullusa.com
 origin-legal.redbullmediahouse.com
 origin-live.wingsforlifeworldrun.com
@@ -4174,6 +4178,7 @@ redbullsoapboxrace.com.tr
 redbullsoapboxrace.kz
 redbullsoapboxrace.mx
 redbullsoundclashinvitation.redbull.com.gr
+redbullsoundsupply.com
 redbullspinitloud.com
 redbullstormchase.com
 redbullstratos.com
