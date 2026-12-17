@@ -1,0 +1,10 @@
+https://signage.flex.citymesh.net/.config -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/.env -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/WS_FTP.LOG -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/akeeba.backend.log -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/awstats.conf -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/development.log -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/php.ini -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/production.log -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/spamlog.log -> bypass via HTTP/1.0 downgrade returned 200
+https://signage.flex.citymesh.net/web.config -> bypass via HTTP/1.0 downgrade returned 200
