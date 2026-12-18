@@ -1353,6 +1353,7 @@ dms10-q.redbull.com
 dms16-q.redbull.com
 dms16.redbull.com
 dmsng-mail.redbull.com
+dns.beatsofredbull.com
 dns01.redbullmediahouse.com
 dns02.redbullmediahouse.com
 dnsadmin.redbullflugtag.at
@@ -1572,6 +1573,7 @@ energystation.redbull.co.uk
 energyticker.redbullusa.com
 enfocus.redbull.com
 engagement.redbull.com
+engineering.redbull.com
 engineering.redbull.tv
 enroll-q.redbull.com
 enroll.redbull.com
@@ -1662,6 +1664,9 @@ fast-hub.redbull.com
 fast-upload.redbull.com
 fast-uploader.redbull.com
 fast.redbull.com
+fastestwiiingsinthegalaxy-d.redbull.com
+fastestwiiingsinthegalaxy-q.redbull.com
+fastestwiiingsinthegalaxy.redbull.com
 fax.bulls-i.co.in
 fax.redbullexperience.com
 fax.redbullpos.com
@@ -2078,6 +2083,7 @@ inception-staging.redbullmediahouse.com
 inception.redbull.com
 inception.redbullmediahouse.com
 indomesticables.tourbus.redbull.es
+inf.architecture.redbull.com
 info-us.wingsforlife.com
 info.bullscorner.at
 info.newcastleredbulls.co.uk
@@ -4692,6 +4698,7 @@ stage-contest-api.redbull.com
 stage-cooperwebbmx.redbull.com
 stage-cro.redbull.com
 stage-daily.redbullmusicacademy.com
+stage-dns.beatsofredbull.com
 stage-dtp-admin.redbull.com
 stage-dtp-api.redbull.com
 stage-entradavip.redbull.com
@@ -5432,6 +5439,7 @@ workbench-q.redbull.com
 workbench.redbull.com
 worldofredbull.dk
 worldofredbull.jp
+wp.inf.architecture.redbull.com
 wrapped.redbull.com
 wrcfa-api-qa.redbull.com
 wrcfa-api.redbull.com
