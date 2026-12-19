@@ -1420,6 +1420,7 @@ e.redbullgraduateprogram.com
 eas-cert.redbull.com
 eas-ctest.redbull.com
 eas-trust-d.redbull.com
+easticity-analytics.redbull.com
 easyclause-q.redbull.com
 easyclause.redbull.com
 easyjob-staging.redbull.com
@@ -1461,6 +1462,7 @@ egnyte-ldaps.redbull.com
 egnyte-sc.redbull.com
 ehwaubulan.redbull.my
 eklogit-tr.redtech.redbull.com
+elasticity-analytics-q.redbull.com
 elb.mini-paas.redbullusa.com
 elburladero.redbull.com
 elearning-staging.redbull.com
@@ -1992,8 +1994,6 @@ hosting-test.redbull.com
 hotshots.redbull.de
 hotzones-q.redbull.com
 hotzones.redbull.com
-hrcommunications-staging.redbull.com
-hrcommunications.redbull.com
 hu.localpage.redbull.com
 hub-d.redbull.com
 hub-q.redbull.com
@@ -3221,6 +3221,8 @@ osx-ci.redbull.com
 osx.redbull.com
 otng-q.redbull.com
 otng.redbull.com
+outletsalesvolumeimputer-q.redbull.com
+outletsalesvolumeimputer.redbull.com
 p-p.redbull.com
 packshots.redbull.com
 paddock-staging.redbullracing.com
@@ -3444,8 +3446,9 @@ portal.redbullsalzburg.at
 portal.suppliersystem.redbulladvancedtechnologies.com
 portal.suppliersystem.redbullpowertrains.com
 portal.suppliersystem.redbulltechnology.com
-portaltoro-staging.redbull.com
 portaltoro.redbull.com
+portfolio-analytics-q.redbull.com
+portfolio-analytics.redbull.com
 pos-test.redbull.it
 pos.redbull.it
 posasupport-q.redbull.com
@@ -5021,7 +5024,6 @@ summerishere.redbullusa.com
 sunup.redbullusa.com
 support.redbullperformance.com
 surfcamp.redbull.nl
-sweetspotland-prod.redbull.com
 sync.redbullshop.com
 syndication.redbull.com
 synergyportal-api.redbulltechnology.com
