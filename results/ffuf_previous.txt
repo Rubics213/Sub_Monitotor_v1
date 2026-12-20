@@ -1,12 +1,1 @@
-https://5gsense.citymesh.com/404 [200]
-https://5gsense.citymesh.com/index.html [200]
-https://lijntest.edpnet.be/Articles [307] -> /articles/1797771607C5
-https://lijntest.edpnet.be/Contact [307] -> /contact/17977716122C
-https://lijntest.edpnet.be/articles [307] -> /articles/17977717325C
-https://lijntest.edpnet.be/checkout [307] -> /shop
-https://lijntest.edpnet.be/contact [307] -> /contact/1797771865A7
-https://lijntest.edpnet.be/index.php [307] -> /prequal/6FCA5570B914
-https://lijntest.edpnet.be/nl [307] -> /prequal/6C5140CEA0B2
-https://lijntest.edpnet.be/prepaid [307] -> /prepaid/1797772367D6
-https://lijntest.edpnet.be/register [307] -> /internet
-https://lijntest.edpnet.be/shop [200]
+https://hcp.edpnet.nl/.gitignore [200]
