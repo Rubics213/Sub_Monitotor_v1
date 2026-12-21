@@ -4625,7 +4625,6 @@ sparkle.redbull.com
 speakup.redbull.com
 specialeditions.redbull.es
 speedquiz.redbull.hu
-spider-test.redbullperformance.com
 spider.redbullperformance.com
 spinnaker-api-staging.redbullmediahouse.com
 spinnaker-api.redbullmediahouse.com
