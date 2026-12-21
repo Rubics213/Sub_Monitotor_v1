@@ -113,12 +113,14 @@ JSON
     XDG_CONFIG_HOME="$workdir/config" \
     XDG_STATE_HOME="$workdir/state" \
     XDG_CACHE_HOME="$workdir/cache" \
-    timeout 120 "$OPENCODE_BIN" run --standalone --archived \
+    timeout -k 10 120 "$OPENCODE_BIN" run --standalone --archived \
       --title "Citymesh AI triage" --format json \
       -m opencode/deepseek-v4.1-flash-free -- "$prompt" \
       2>"$errfile") || rc=$?
 
-  out=$(printf '%s\n' "$raw" | jq -rs 'map(select(.type == "text") | .part.text // empty) | join("\n")' 2>/dev/null || true)
+  # Parse line by line with fromjson? so a stray non-JSON line on stdout cannot
+  # make jq drop the whole reply.
+  out=$(printf '%s\n' "$raw" | jq -Rr 'fromjson? | select(type == "object" and .type == "text") | .part.text // empty' 2>/dev/null || true)
 
   if [ -n "$out" ]; then
     echo "deepseek: ok with DEEPSEEK_OPENCODE_KEY (OpenCode Console free model deepseek-v4.1-flash-free)" >&2
@@ -127,7 +129,7 @@ JSON
     return 0
   fi
 
-  errmsg=$(printf '%s\n' "$raw" | jq -rs 'map(select(.type == "error") | (.error.message // .error.type // "error")) | join("; ")' 2>/dev/null || true)
+  errmsg=$(printf '%s\n' "$raw" | jq -Rr 'fromjson? | select(type == "object" and .type == "error") | (.error.message // .error.type // "error")' 2>/dev/null | tr '\n' ';' || true)
   stderr_tail=$(tail -c 240 "$errfile" 2>/dev/null | tr '\n' ' ' || true)
   if [ "$rc" -eq 124 ]; then
     errmsg="timed out after 120s${errmsg:+; $errmsg}"

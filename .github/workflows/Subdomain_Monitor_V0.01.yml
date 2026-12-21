@@ -137,7 +137,8 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # Tier 3: DeepSeek. The helper tries the OpenCode Console key
+          # (DEEPSEEK_OPENCODE_API_KEY, or DEEPSEEK_OPENCODE_KEY) first by
           # running the OpenCode CLI against the free Console model
           # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
           # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
@@ -692,7 +693,8 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # Tier 3: DeepSeek. The helper tries the OpenCode Console key
+          # (DEEPSEEK_OPENCODE_API_KEY, or DEEPSEEK_OPENCODE_KEY) first by
           # running the OpenCode CLI against the free Console model
           # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
           # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
@@ -788,7 +790,8 @@ jobs:
             if [ -n "$AI_OUTPUT" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # Tier 3: DeepSeek. The helper tries the OpenCode Console key
+          # (DEEPSEEK_OPENCODE_API_KEY, or DEEPSEEK_OPENCODE_KEY) first by
           # running the OpenCode CLI against the free Console model
           # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
           # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
@@ -1372,7 +1375,8 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # Tier 3: DeepSeek. The helper tries the OpenCode Console key
+          # (DEEPSEEK_OPENCODE_API_KEY, or DEEPSEEK_OPENCODE_KEY) first by
           # running the OpenCode CLI against the free Console model
           # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
           # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
@@ -2317,7 +2321,8 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # Tier 3: DeepSeek. The helper tries the OpenCode Console key
+          # (DEEPSEEK_OPENCODE_API_KEY, or DEEPSEEK_OPENCODE_KEY) first by
           # running the OpenCode CLI against the free Console model
           # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
           # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.

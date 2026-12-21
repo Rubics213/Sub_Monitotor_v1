@@ -68,9 +68,10 @@ for _ai_key in GEMINI_API_KEY GEMINI_API_KEY_2 GEMINI_API_KEY_3 \
 done
 unset _ai_key
 
-# Either secret name works for the OpenCode Console key; prefer the newer
-# DEEPSEEK_OPENCODE_API_KEY name and alias it into DEEPSEEK_OPENCODE_KEY.
-if [ -z "${DEEPSEEK_OPENCODE_KEY:-}" ] && [ -n "${DEEPSEEK_OPENCODE_API_KEY:-}" ]; then
+# Either secret name works for the OpenCode Console key; when both are set,
+# the newer DEEPSEEK_OPENCODE_API_KEY wins. Alias it into DEEPSEEK_OPENCODE_KEY
+# so the helper has a single variable to read.
+if [ -n "${DEEPSEEK_OPENCODE_API_KEY:-}" ]; then
   DEEPSEEK_OPENCODE_KEY="$DEEPSEEK_OPENCODE_API_KEY"
 fi
 
