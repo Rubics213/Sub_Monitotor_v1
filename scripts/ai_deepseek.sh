@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DeepSeek chat completion, with more than one key to fall back on.
+# DeepSeek chat completion, trying both DeepSeek keys we hold.
 #
 # Sourced by the AI steps, which then do:
 #
@@ -10,57 +10,90 @@
 # clean, and GitHub captures both streams in the job log anyway.
 #
 # Env
-#   DEEPSEEK_OPENCODE_KEY  tried first; the re-issued key, kept separate from
-#                          the older secret so either one can be replaced
-#                          without touching the other
-#   DEEPSEEK_API_KEY       tried second; the original secret
+#   DEEPSEEK_OPENCODE_KEY  OpenCode Console (Zen) key, prefix oc_sk_...
+#   DEEPSEEK_API_KEY       DeepSeek platform key, prefix sk-...
 #
-# Why a key list instead of one key: the platform reports account-level
-# failures, not request-level ones, so a dead key cannot be repaired by
-# retrying. The original secret answered 402 "Insufficient Balance" - a top-up
-# problem, not a bad request - so the tier would have stayed dark until someone
-# noticed. Trying both keys means an exhausted or revoked key costs one request
-# instead of the whole tier.
+# The two keys belong to different services, so each has its own endpoint and
+# model id:
 #
-# Unlike AgentRouter there is no per-model budget pool here, so there is only
-# one model to call: deepseek-flash, the only id the API still accepts (the
-# chat/reasoner aliases were retired in 2026-07). Response shape is plain
-# OpenAI: .choices[0].message.content.
+#   DEEPSEEK_OPENCODE_KEY -> https://opencode.ai/inference/openai/v1/chat/completions
+#                            model deepseek-v4.1-flash (paid, ~$0.12/$0.48 per 1M)
+#   DEEPSEEK_API_KEY      -> https://api.deepseek.com/v1/chat/completions
+#                            model deepseek-flash (only live id; aliases retired 2026-07)
+#
+# Console's free DeepSeek model (deepseek-v4.1-flash-free) answers 403 to any
+# client that is not the OpenCode app, so the paid id is used here. Console
+# documents x-opencode-session as the header for stable routing and prompt
+# cache reuse; a fixed value keeps one logical session for the monitor.
+#
+# Why two keys: the original platform key answered 402 "Insufficient Balance",
+# an account-level problem no retry can fix. Each key is a different account,
+# so the first one that answers wins and the other costs one request.
+
+_deepseek_post() {
+  local label="$1" url="$2" model="$3" key="$4" prompt="$5" session="${6:-}"
+  local payload resp out
+  local -a headers=(-H "Content-Type: application/json" -H "Authorization: Bearer $key")
+  [ -n "$session" ] && headers+=(-H "x-opencode-session: $session")
+
+  if ! payload=$(jq -n --arg m "$model" --arg text "$prompt" \
+      '{model: $m, messages: [{role: "user", content: $text}]}'); then
+    echo "deepseek: jq failed to build the payload" >&2
+    return 0
+  fi
+
+  resp=$(curl -sS --max-time 120 -X POST "$url" \
+    "${headers[@]}" \
+    -d "$payload" || true)
+
+  out=$(printf '%s' "$resp" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
+
+  if [ -n "$out" ]; then
+    printf '%s' "$out"
+    return 0
+  fi
+
+  # 401 = key rejected, 402/403 = out of balance or model not allowed for this
+  # key/client. All are properties of this key, so the caller moves on.
+  echo "deepseek: $label failed ($model at $url): $(printf '%.240s' "$resp")" >&2
+  return 0
+}
 
 deepseek_complete() {
-  local prompt="${1:-}"
-  local key_var key resp out payload
+  local prompt="${1:-}" out
 
-  for key_var in DEEPSEEK_OPENCODE_KEY DEEPSEEK_API_KEY; do
-    key="${!key_var-}"
-    if [ -z "$key" ]; then
-      echo "deepseek: $key_var is empty - skipped" >&2
-      continue
-    fi
-
-    if ! payload=$(jq -n --arg text "$prompt" \
-        '{model: "deepseek-flash", messages: [{role: "user", content: $text}]}'); then
-      echo "deepseek: jq failed to build the payload" >&2
-      return 0
-    fi
-
-    resp=$(curl -sS --max-time 120 -X POST "https://api.deepseek.com/v1/chat/completions" \
-      -H "Content-Type: application/json" \
-      -H "Authorization: Bearer $key" \
-      -d "$payload" || true)
-
-    out=$(printf '%s' "$resp" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)
-
+  if [ -n "${DEEPSEEK_OPENCODE_KEY:-}" ]; then
+    out=$(_deepseek_post \
+      "DEEPSEEK_OPENCODE_KEY" \
+      "https://opencode.ai/inference/openai/v1/chat/completions" \
+      "deepseek-v4.1-flash" \
+      "$DEEPSEEK_OPENCODE_KEY" \
+      "$prompt" \
+      "ses_citymesh-monitor")
     if [ -n "$out" ]; then
-      echo "deepseek: ok with $key_var" >&2
+      echo "deepseek: ok with DEEPSEEK_OPENCODE_KEY (OpenCode Console, deepseek-v4.1-flash)" >&2
       printf '%s' "$out"
       return 0
     fi
+  else
+    echo "deepseek: DEEPSEEK_OPENCODE_KEY is empty - skipped" >&2
+  fi
 
-    # 401 = key rejected, 402 = account out of balance. Both are properties of
-    # this key, so the next key gets a turn either way.
-    echo "deepseek: $key_var failed: $(printf '%.240s' "$resp")" >&2
-  done
+  if [ -n "${DEEPSEEK_API_KEY:-}" ]; then
+    out=$(_deepseek_post \
+      "DEEPSEEK_API_KEY" \
+      "https://api.deepseek.com/v1/chat/completions" \
+      "deepseek-flash" \
+      "$DEEPSEEK_API_KEY" \
+      "$prompt")
+    if [ -n "$out" ]; then
+      echo "deepseek: ok with DEEPSEEK_API_KEY (api.deepseek.com, deepseek-flash)" >&2
+      printf '%s' "$out"
+      return 0
+    fi
+  else
+    echo "deepseek: DEEPSEEK_API_KEY is empty - skipped" >&2
+  fi
 
   return 0
 }

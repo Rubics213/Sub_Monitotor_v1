@@ -136,13 +136,13 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek — deepseek-flash (only live model name; chat/reasoner
-          # aliases retired 2026-07). The helper tries DEEPSEEK_OPENCODE_KEY first
-          # and then DEEPSEEK_API_KEY, so a revoked or un-funded key costs one
-          # request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
+          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
+          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
+          # revoked or un-funded key costs one request instead of the whole tier.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
-            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (deepseek-flash, tier-3)"; fi
+            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi
           fi
 
           # Try each Cohere key in turn if every Gemini key failed
@@ -674,13 +674,13 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek — deepseek-flash (only live model name; chat/reasoner
-          # aliases retired 2026-07). The helper tries DEEPSEEK_OPENCODE_KEY first
-          # and then DEEPSEEK_API_KEY, so a revoked or un-funded key costs one
-          # request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
+          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
+          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
+          # revoked or un-funded key costs one request instead of the whole tier.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
-            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (deepseek-flash, tier-3)"; fi
+            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi
           fi
 
           if [ -z "$SUMMARY" ]; then
@@ -769,13 +769,13 @@ jobs:
             if [ -n "$AI_OUTPUT" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek — deepseek-flash (only live model name; chat/reasoner
-          # aliases retired 2026-07). The helper tries DEEPSEEK_OPENCODE_KEY first
-          # and then DEEPSEEK_API_KEY, so a revoked or un-funded key costs one
-          # request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
+          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
+          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
+          # revoked or un-funded key costs one request instead of the whole tier.
           if [ -z "$AI_OUTPUT" ]; then
             AI_OUTPUT=$(deepseek_complete "$PROMPT_TEXT")
-            if [ -n "$AI_OUTPUT" ]; then PROVIDER="DeepSeek (deepseek-flash, tier-3)"; fi
+            if [ -n "$AI_OUTPUT" ]; then PROVIDER="DeepSeek (tier-3)"; fi
           fi
 
           if [ -z "$AI_OUTPUT" ]; then
@@ -1352,13 +1352,13 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek — deepseek-flash (only live model name; chat/reasoner
-          # aliases retired 2026-07). The helper tries DEEPSEEK_OPENCODE_KEY first
-          # and then DEEPSEEK_API_KEY, so a revoked or un-funded key costs one
-          # request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
+          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
+          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
+          # revoked or un-funded key costs one request instead of the whole tier.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
-            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (deepseek-flash, tier-3)"; fi
+            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi
           fi
 
           if [ -z "$SUMMARY" ]; then
@@ -2296,13 +2296,13 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek — deepseek-flash (only live model name; chat/reasoner
-          # aliases retired 2026-07). The helper tries DEEPSEEK_OPENCODE_KEY first
-          # and then DEEPSEEK_API_KEY, so a revoked or un-funded key costs one
-          # request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
+          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
+          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
+          # revoked or un-funded key costs one request instead of the whole tier.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
-            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (deepseek-flash, tier-3)"; fi
+            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi
           fi
           if [ -z "$SUMMARY" ]; then
             for KEY_VAR in COHERE_API_KEY COHERE_API_KEY_2 COHERE_API_KEY_3; do
