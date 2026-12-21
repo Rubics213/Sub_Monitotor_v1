@@ -10,7 +10,9 @@
 # clean, and GitHub captures both streams in the job log anyway.
 #
 # Env
-#   DEEPSEEK_OPENCODE_KEY  OpenCode Console (Zen) key, prefix oc_sk_...
+#   DEEPSEEK_OPENCODE_API_KEY / DEEPSEEK_OPENCODE_KEY
+#                          OpenCode Console (Zen) key, prefix oc_sk_...
+#                          (either secret name works; ai_keys.sh aliases them)
 #   DEEPSEEK_API_KEY       DeepSeek platform key, prefix sk-...
 #
 # The two keys belong to different services:

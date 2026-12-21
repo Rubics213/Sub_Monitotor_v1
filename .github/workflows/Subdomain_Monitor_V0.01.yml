@@ -84,6 +84,7 @@ jobs:
       COHERE_API_KEY_2: ${{ secrets.COHERE_API_KEY_2 }}
       COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
       DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+      DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
       DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
       AGENTROUTER_API_KEY: ${{ secrets.AGENTROUTER_API_KEY }}
       AGENTROUTER_BASE_URL: ${{ vars.AGENTROUTER_BASE_URL }}
@@ -178,7 +179,7 @@ jobs:
           source scripts/ai_keys.sh
           source scripts/ai_deepseek.sh
           if [ -z "${DEEPSEEK_OPENCODE_KEY:-}" ]; then
-            echo "::warning::DEEPSEEK_OPENCODE_KEY is empty in Actions (ai_keys reported deepseek_opencode=0). The secret is not visible to this workflow: check the exact name under Settings -> Secrets and variables -> Actions -> Secrets (repository scope; not a Variable and not an Environment secret, which needs an environment: block on the job)."
+            echo "::warning::Neither DEEPSEEK_OPENCODE_API_KEY nor DEEPSEEK_OPENCODE_KEY is set in Actions (ai_keys reported deepseek_opencode=0): check the exact name under Settings -> Secrets and variables -> Actions -> Secrets (repository scope; not a Variable and not an Environment secret, which needs an environment: block on the job)."
             exit 0
           fi
           RESP=$(opencode_console_complete "Reply with exactly one short sentence confirming you received this test message.")
@@ -649,6 +650,7 @@ jobs:
           COHERE_API_KEY_2: ${{ secrets.COHERE_API_KEY_2 }}
           COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
           DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+          DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           AGENTROUTER_API_KEY: ${{ secrets.AGENTROUTER_API_KEY }}
           AGENTROUTER_BASE_URL: ${{ vars.AGENTROUTER_BASE_URL }}
@@ -743,6 +745,7 @@ jobs:
           COHERE_API_KEY_2: ${{ secrets.COHERE_API_KEY_2 }}
           COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
           DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+          DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           AGENTROUTER_API_KEY: ${{ secrets.AGENTROUTER_API_KEY }}
           AGENTROUTER_BASE_URL: ${{ vars.AGENTROUTER_BASE_URL }}
@@ -1332,6 +1335,7 @@ jobs:
           COHERE_API_KEY_2: ${{ secrets.COHERE_API_KEY_2 }}
           COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
           DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+          DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           AGENTROUTER_API_KEY: ${{ secrets.AGENTROUTER_API_KEY }}
           AGENTROUTER_BASE_URL: ${{ vars.AGENTROUTER_BASE_URL }}
@@ -2095,6 +2099,7 @@ jobs:
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
           DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+          DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           AGENTROUTER_API_KEY: ${{ secrets.AGENTROUTER_API_KEY }}
           AGENTROUTER_BASE_URL: ${{ vars.AGENTROUTER_BASE_URL }}

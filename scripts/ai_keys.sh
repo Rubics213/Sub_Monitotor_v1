@@ -62,13 +62,19 @@ _ai_trim_key() {
 
 for _ai_key in GEMINI_API_KEY GEMINI_API_KEY_2 GEMINI_API_KEY_3 \
                AGENTROUTER_API_KEY \
-               DEEPSEEK_OPENCODE_KEY DEEPSEEK_API_KEY \
+               DEEPSEEK_OPENCODE_API_KEY DEEPSEEK_OPENCODE_KEY DEEPSEEK_API_KEY \
                COHERE_API_KEY COHERE_API_KEY_2 COHERE_API_KEY_3; do
   _ai_trim_key "$_ai_key"
 done
 unset _ai_key
 
+# Either secret name works for the OpenCode Console key; prefer the newer
+# DEEPSEEK_OPENCODE_API_KEY name and alias it into DEEPSEEK_OPENCODE_KEY.
+if [ -z "${DEEPSEEK_OPENCODE_KEY:-}" ] && [ -n "${DEEPSEEK_OPENCODE_API_KEY:-}" ]; then
+  DEEPSEEK_OPENCODE_KEY="$DEEPSEEK_OPENCODE_API_KEY"
+fi
+
 # Lengths only - never the values. A key that survives trimming but is still
 # rejected is a key problem (revoked, wrong project, quota), not a transport
 # problem, and the provider's own error message will say which.
-echo "ai_keys: gemini=${#GEMINI_API_KEY} agentrouter=${#AGENTROUTER_API_KEY} deepseek_opencode=${#DEEPSEEK_OPENCODE_KEY} deepseek=${#DEEPSEEK_API_KEY} cohere=${#COHERE_API_KEY} chars"
+echo "ai_keys: gemini=${#GEMINI_API_KEY} agentrouter=${#AGENTROUTER_API_KEY} deepseek_opencode=${#DEEPSEEK_OPENCODE_KEY} deepseek_opencode_api=${#DEEPSEEK_OPENCODE_API_KEY} deepseek=${#DEEPSEEK_API_KEY} cohere=${#COHERE_API_KEY} chars"
