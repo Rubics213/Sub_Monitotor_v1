@@ -1,2 +1,2 @@
-http://remote.towereye.be/Thumbs.db [200]
-http://remote.towereye.be/index.html [200]
+https://lg.edpnet.net/.gitignore [200]
+https://lg.edpnet.net/index.php [200]
