@@ -174,10 +174,13 @@ jobs:
           echo "SMOKE_SUMMARY=$SUMMARY" >> "$GITHUB_ENV"
 
       - name: Probe OpenCode Console free DeepSeek model (smoke test only)
-        if: env.DEEPSEEK_OPENCODE_KEY != ''
         run: |
           source scripts/ai_keys.sh
           source scripts/ai_deepseek.sh
+          if [ -z "${DEEPSEEK_OPENCODE_KEY:-}" ]; then
+            echo "::warning::DEEPSEEK_OPENCODE_KEY is empty in Actions (ai_keys reported deepseek_opencode=0). The secret is not visible to this workflow: check the exact name under Settings -> Secrets and variables -> Actions -> Secrets (repository scope; not a Variable and not an Environment secret, which needs an environment: block on the job)."
+            exit 0
+          fi
           RESP=$(opencode_console_complete "Reply with exactly one short sentence confirming you received this test message.")
           if [ -n "$RESP" ]; then
             echo "OpenCode Console free model: PASS"
