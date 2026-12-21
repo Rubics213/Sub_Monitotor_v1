@@ -136,10 +136,10 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
-          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
-          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
-          # revoked or un-funded key costs one request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # running the OpenCode CLI against the free Console model
+          # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
+          # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
             if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi
@@ -172,6 +172,19 @@ jobs:
 
           echo "SMOKE_PROVIDER=$PROVIDER" >> "$GITHUB_ENV"
           echo "SMOKE_SUMMARY=$SUMMARY" >> "$GITHUB_ENV"
+
+      - name: Probe OpenCode Console free DeepSeek model (smoke test only)
+        if: env.DEEPSEEK_OPENCODE_KEY != ''
+        run: |
+          source scripts/ai_keys.sh
+          source scripts/ai_deepseek.sh
+          RESP=$(opencode_console_complete "Reply with exactly one short sentence confirming you received this test message.")
+          if [ -n "$RESP" ]; then
+            echo "OpenCode Console free model: PASS"
+            echo "Reply: $(printf '%.300s' "$RESP")"
+          else
+            echo "::warning::OpenCode Console free model probe failed - see the 'deepseek:' lines above for the provider's error."
+          fi
 
       - name: Probe AgentRouter models (smoke test only)
         if: env.AGENTROUTER_API_KEY != ''
@@ -674,10 +687,10 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
-          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
-          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
-          # revoked or un-funded key costs one request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # running the OpenCode CLI against the free Console model
+          # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
+          # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
             if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi
@@ -769,10 +782,10 @@ jobs:
             if [ -n "$AI_OUTPUT" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
-          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
-          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
-          # revoked or un-funded key costs one request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # running the OpenCode CLI against the free Console model
+          # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
+          # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
           if [ -z "$AI_OUTPUT" ]; then
             AI_OUTPUT=$(deepseek_complete "$PROMPT_TEXT")
             if [ -n "$AI_OUTPUT" ]; then PROVIDER="DeepSeek (tier-3)"; fi
@@ -1352,10 +1365,10 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
-          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
-          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
-          # revoked or un-funded key costs one request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # running the OpenCode CLI against the free Console model
+          # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
+          # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
             if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi
@@ -2296,10 +2309,10 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="AgentRouter (tier-2)"; fi
           fi
 
-          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY against the
-          # OpenCode Console gateway (oc_sk_..., deepseek-v4.1-flash) and then
-          # DEEPSEEK_API_KEY against api.deepseek.com (deepseek-flash), so a
-          # revoked or un-funded key costs one request instead of the whole tier.
+          # Tier 3: DeepSeek. The helper tries DEEPSEEK_OPENCODE_KEY first by
+          # running the OpenCode CLI against the free Console model
+          # (deepseek-v4.1-flash-free; Console 403s free models for non-OpenCode
+          # clients), then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
           if [ -z "$SUMMARY" ]; then
             SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
             if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (tier-3)"; fi

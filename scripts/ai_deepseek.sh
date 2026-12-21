@@ -13,22 +13,127 @@
 #   DEEPSEEK_OPENCODE_KEY  OpenCode Console (Zen) key, prefix oc_sk_...
 #   DEEPSEEK_API_KEY       DeepSeek platform key, prefix sk-...
 #
-# The two keys belong to different services, so each has its own endpoint and
-# model id:
+# The two keys belong to different services:
 #
-#   DEEPSEEK_OPENCODE_KEY -> https://opencode.ai/inference/openai/v1/chat/completions
-#                            model deepseek-v4.1-flash (paid, ~$0.12/$0.48 per 1M)
+#   DEEPSEEK_OPENCODE_KEY -> OpenCode Console free model deepseek-v4.1-flash-free.
+#     Console answers 403 to the free models from anything that is not the
+#     OpenCode client, even with a valid Console key, so the helper runs the
+#     real `opencode run` CLI (which identifies itself as the OpenCode client
+#     and uses the free model legitimately). The CLI is installed on demand
+#     the first time the tier is reached.
+#
 #   DEEPSEEK_API_KEY      -> https://api.deepseek.com/v1/chat/completions
-#                            model deepseek-flash (only live id; aliases retired 2026-07)
-#
-# Console's free DeepSeek model (deepseek-v4.1-flash-free) answers 403 to any
-# client that is not the OpenCode app, so the paid id is used here. Console
-# documents x-opencode-session as the header for stable routing and prompt
-# cache reuse; a fixed value keeps one logical session for the monitor.
-#
-# Why two keys: the original platform key answered 402 "Insufficient Balance",
-# an account-level problem no retry can fix. Each key is a different account,
-# so the first one that answers wins and the other costs one request.
+#     model deepseek-flash (only live id; aliases retired 2026-07). The old
+#     secret answered 402 "Insufficient Balance", so it stays only as a last
+#     resort in case the account is topped up.
+
+# Locate or install the OpenCode CLI. Sets OPENCODE_BIN. Returns 1 on failure.
+_opencode_ensure_cli() {
+  local log
+  if command -v opencode >/dev/null 2>&1; then
+    OPENCODE_BIN=$(command -v opencode)
+    return 0
+  fi
+  if [ -x "$HOME/.opencode/bin/opencode" ]; then
+    OPENCODE_BIN="$HOME/.opencode/bin/opencode"
+    return 0
+  fi
+
+  echo "deepseek: installing OpenCode CLI (needed to call the free Console model)..." >&2
+  log=$(mktemp)
+  if ! curl -fsSL --max-time 120 https://opencode.ai/install -o "$log.install.sh"; then
+    echo "deepseek: OpenCode installer download failed" >&2
+    rm -f "$log" "$log.install.sh"
+    return 1
+  fi
+  if ! bash "$log.install.sh" --no-modify-path >"$log" 2>&1; then
+    echo "deepseek: OpenCode CLI install failed: $(tail -c 300 "$log" | tr '\n' ' ')" >&2
+    rm -f "$log" "$log.install.sh"
+    return 1
+  fi
+  rm -f "$log" "$log.install.sh"
+
+  if [ -x "$HOME/.opencode/bin/opencode" ]; then
+    OPENCODE_BIN="$HOME/.opencode/bin/opencode"
+    return 0
+  fi
+  echo "deepseek: OpenCode CLI install finished but binary is missing at $HOME/.opencode/bin/opencode" >&2
+  return 1
+}
+
+# Call the free Console model through the OpenCode CLI. Prints the reply text
+# on stdout, diagnostics on stderr, empty stdout on failure.
+opencode_console_complete() {
+  local prompt="${1:-}"
+  local workdir cfg raw out errfile rc=0 errmsg stderr_tail
+
+  if [ -z "${DEEPSEEK_OPENCODE_KEY:-}" ]; then
+    echo "deepseek: DEEPSEEK_OPENCODE_KEY is empty - skipped" >&2
+    return 0
+  fi
+  _opencode_ensure_cli || return 0
+
+  workdir=$(mktemp -d)
+  errfile="$workdir/stderr.log"
+  mkdir -p "$workdir/work"
+
+  # Run OpenCode as a plain text responder: no tools, no MCP, no plugins, no
+  # AGENTS.md discovery, no update checks and no models.dev fetch. A fixed
+  # --title plus --archived stops the session-title call (which would ask a
+  # different, paid model) and keeps CI sessions out of the session list.
+  cfg=$(cat <<'JSON'
+{
+  "update": "disable",
+  "snapshots": false,
+  "instructions": [],
+  "plugins": [],
+  "skills": [],
+  "tools": {
+    "edit": false, "glob": false, "grep": false, "question": false,
+    "read": false, "shell": false, "skill": false, "subagent": false,
+    "webfetch": false, "write": false, "execute": false, "todowrite": false,
+    "task": false, "bash": false, "patch": false
+  },
+  "policies": [
+    { "action": "tool.use", "resource": "*", "effect": "deny" },
+    { "action": "websearch.use", "resource": "*", "effect": "deny" }
+  ]
+}
+JSON
+)
+
+  raw=$(cd "$workdir/work" && \
+    OPENCODE_API_KEY="$DEEPSEEK_OPENCODE_KEY" \
+    OPENCODE_CONFIG_CONTENT="$cfg" \
+    OPENCODE_DISABLE_AUTOUPDATE=1 \
+    OPENCODE_DISABLE_MODELS_FETCH=1 \
+    XDG_DATA_HOME="$workdir/data" \
+    XDG_CONFIG_HOME="$workdir/config" \
+    XDG_STATE_HOME="$workdir/state" \
+    XDG_CACHE_HOME="$workdir/cache" \
+    timeout 120 "$OPENCODE_BIN" run --standalone --archived \
+      --title "Citymesh AI triage" --format json \
+      -m opencode/deepseek-v4.1-flash-free -- "$prompt" \
+      2>"$errfile") || rc=$?
+
+  out=$(printf '%s\n' "$raw" | jq -rs 'map(select(.type == "text") | .part.text // empty) | join("\n")' 2>/dev/null || true)
+
+  if [ -n "$out" ]; then
+    echo "deepseek: ok with DEEPSEEK_OPENCODE_KEY (OpenCode Console free model deepseek-v4.1-flash-free)" >&2
+    rm -rf "$workdir"
+    printf '%s' "$out"
+    return 0
+  fi
+
+  errmsg=$(printf '%s\n' "$raw" | jq -rs 'map(select(.type == "error") | (.error.message // .error.type // "error")) | join("; ")' 2>/dev/null || true)
+  stderr_tail=$(tail -c 240 "$errfile" 2>/dev/null | tr '\n' ' ' || true)
+  if [ "$rc" -eq 124 ]; then
+    errmsg="timed out after 120s${errmsg:+; $errmsg}"
+  fi
+  echo "deepseek: DEEPSEEK_OPENCODE_KEY failed (OpenCode Console free model): ${errmsg:-no text in output}${stderr_tail:+ | stderr: $stderr_tail}" >&2
+  rm -rf "$workdir"
+  return 0
+}
 
 _deepseek_post() {
   local label="$1" url="$2" model="$3" key="$4" prompt="$5" session="${6:-}"
@@ -63,20 +168,11 @@ deepseek_complete() {
   local prompt="${1:-}" out
 
   if [ -n "${DEEPSEEK_OPENCODE_KEY:-}" ]; then
-    out=$(_deepseek_post \
-      "DEEPSEEK_OPENCODE_KEY" \
-      "https://opencode.ai/inference/openai/v1/chat/completions" \
-      "deepseek-v4.1-flash" \
-      "$DEEPSEEK_OPENCODE_KEY" \
-      "$prompt" \
-      "ses_citymesh-monitor")
+    out=$(opencode_console_complete "$prompt")
     if [ -n "$out" ]; then
-      echo "deepseek: ok with DEEPSEEK_OPENCODE_KEY (OpenCode Console, deepseek-v4.1-flash)" >&2
       printf '%s' "$out"
       return 0
     fi
-  else
-    echo "deepseek: DEEPSEEK_OPENCODE_KEY is empty - skipped" >&2
   fi
 
   if [ -n "${DEEPSEEK_API_KEY:-}" ]; then
