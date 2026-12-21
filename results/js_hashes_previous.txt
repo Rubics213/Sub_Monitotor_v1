@@ -1,5 +1,0 @@
-ce7c1c2f183d6c037e9521db1d6c9bb956964502|https://hcp.edpnet.net/js/ajax.js?v=4033248036
-276c87ff3e1e3155679c318938e74e5c1b76d809|https://hcp.edpnet.net/js/jquery.min.js?v=1105402155
-fb117e1804b15b020658c290ea941160097d62e4|https://hcp.edpnet.net/js/sha256.js?v=394378578
-b942f76263347ca74f71ac39fb6fc9b7ff4000f8|https://hcp.edpnet.net/js/tooltipster.bundle.min.js?v=2332839891
-5d434dbb139ead70fa54284678942c688cf7b176|https://www.google.com/recaptcha/api.js
