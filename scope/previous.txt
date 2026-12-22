@@ -350,6 +350,7 @@ assets.clawgameus.redbull.com
 assets.ninja.redbull.com
 assets.prod.ninja.redbull.com
 assets.rbleipzig.com
+assets.redbullownthebox.com
 assets.redbullshop.com
 assetsmarket-staging.redbull.com
 assetsmarket.redbull.com
@@ -1116,6 +1117,7 @@ culture.redbull.com
 culturenet-hf-q.redbull.com
 customerservice-q.redbullshop.com
 customerservice.redbullshop.com
+cvd-planner.redbull.com
 cwsapp-q.redbull.com
 cwsapp.redbull.com
 cz.localpage.redbull.com
@@ -3636,6 +3638,7 @@ qm-receiver.redbull.com
 qm-staging.redbull.com
 qm-staging.redbullcontentpool.com
 qm-staging.redbullshop.com
+qm.beatsofredbull.com
 qm.bullitenergydrink.com
 qm.bulls-lane.at
 qm.bullscorner.at
@@ -4124,6 +4127,7 @@ redbullnewsroom.com
 redbullnewyorkmembers.com
 redbullnightliferewards.co.uk
 redbullnordenskioldsloppet.se
+redbullownthebox.com
 redbullpanorama.com
 redbullpaperwings.com
 redbullpausaactiva.com
