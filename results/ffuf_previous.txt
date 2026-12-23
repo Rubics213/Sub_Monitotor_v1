@@ -1,6 +1,5 @@
-https://jobs.citymesh.com/.well-known/security.txt [200]
-https://jobs.citymesh.com/demo [302] -> https://jobs.citymesh.com/en/demo
-https://jobs.citymesh.com/en [200]
-https://jobs.citymesh.com/nl [200]
-https://jobs.citymesh.com/up [200]
-https://livechat.citymesh.com/index.php [200]
+https://hcp.edpnet.net/.gitignore [200]
+https://hcp.edpnet.net/index.php [302] -> https://hcp.edpnet.net/
+https://hcp.edpnet.nl/.gitignore [200]
+https://knokke-heist.citymesh.com/healthz [200]
+https://knokke-heist.citymesh.com/index.html [200]
