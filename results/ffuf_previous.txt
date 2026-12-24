@@ -1,25 +1,10 @@
-https://ignite.edpnet.be/Contact [200]
-https://ignite.edpnet.be/Services [200]
-https://ignite.edpnet.be/adsl [200]
-https://ignite.edpnet.be/contact [200]
-https://ignite.edpnet.be/order [200]
-https://ignite.edpnet.be/services [200]
-https://ignite.edpnet.be/survey [200]
-https://ignite.edpnet.be/tools [200]
-https://ignite.edpnet.be/voip [200]
-https://netbird.citymesh.net/.well-known/security.txt [200]
-https://netbird.citymesh.net/404 [200]
-https://netbird.citymesh.net/activity [200]
-https://netbird.citymesh.net/customers [200]
-https://netbird.citymesh.net/dns [200]
-https://netbird.citymesh.net/error [200]
-https://netbird.citymesh.net/group [200]
-https://netbird.citymesh.net/groups [200]
-https://netbird.citymesh.net/index [200]
-https://netbird.citymesh.net/index.html [200]
-https://netbird.citymesh.net/install [200]
-https://netbird.citymesh.net/invite [200]
-https://netbird.citymesh.net/network [200]
-https://netbird.citymesh.net/settings [200]
-https://netbird.citymesh.net/setup [200]
-https://netbird.citymesh.net/team [200]
+https://linetest.edpnet.be/Articles [307] -> /articles/1798093455BC
+https://linetest.edpnet.be/Contact [307] -> /contact/17980934604A
+https://linetest.edpnet.be/articles [307] -> /articles/1798093580C7
+https://linetest.edpnet.be/checkout [307] -> /shop
+https://linetest.edpnet.be/contact [307] -> /contact/1798093717AC
+https://linetest.edpnet.be/en [307] -> /prequal/D31F8A8175FA
+https://linetest.edpnet.be/index.php [307] -> /prequal/5CCE53C00EE2
+https://linetest.edpnet.be/prepaid [307] -> /prepaid/17980942200B
+https://linetest.edpnet.be/register [307] -> /internet
+https://linetest.edpnet.be/shop [200]
