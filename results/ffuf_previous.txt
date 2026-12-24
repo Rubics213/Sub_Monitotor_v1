@@ -1,10 +1,1 @@
-https://linetest.edpnet.be/Articles [307] -> /articles/1798093455BC
-https://linetest.edpnet.be/Contact [307] -> /contact/17980934604A
-https://linetest.edpnet.be/articles [307] -> /articles/1798093580C7
-https://linetest.edpnet.be/checkout [307] -> /shop
-https://linetest.edpnet.be/contact [307] -> /contact/1798093717AC
-https://linetest.edpnet.be/en [307] -> /prequal/D31F8A8175FA
-https://linetest.edpnet.be/index.php [307] -> /prequal/5CCE53C00EE2
-https://linetest.edpnet.be/prepaid [307] -> /prepaid/17980942200B
-https://linetest.edpnet.be/register [307] -> /internet
-https://linetest.edpnet.be/shop [200]
+http://netbird.citymesh.net/.well-known/security.txt [200]
