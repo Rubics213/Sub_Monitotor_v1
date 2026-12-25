@@ -1,2 +1,5 @@
-https://aalst.citymesh.com/healthz [200]
-https://aalst.citymesh.com/index.html [200]
+https://ffai.citymesh.com/.well-known/change-password [302] -> /profile/password
+https://ffai.citymesh.com/healthz [200]
+https://ffai.citymesh.com/login [200]
+https://ffai.citymesh.com/org [302] -> /
+https://ffai.citymesh.com/signup [200]
