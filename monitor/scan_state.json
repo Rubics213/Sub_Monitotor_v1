@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T14:18:22+00:00",
+  "updated": "2026-12-26T13:43:24+00:00",
   "scanned": [
     "0g.citymesh.com",
     "185.29.108.108.bv.edpnet.nl",
@@ -109,6 +109,7 @@
     "groups.citymesh.guide",
     "groupsi.citymesh.guide",
     "hcp.edpnet.net",
+    "hcp.edpnet.nl",
     "help.citymesh.guide",
     "helpdesk.citymesh.be",
     "helpdesk.citymesh.com",
@@ -301,6 +302,17 @@
     "storing.edpnet.nl",
     "supernova.citymesh.com",
     "support.0g.citymesh.com",
-    "wildcard.ctmsh.co"
+    "support.citymesh.be",
+    "testdeligne.edpnet.be",
+    "towereye.be",
+    "uni.citymesh.guide",
+    "users.edpnet.nl",
+    "wildcard.ctmsh.co",
+    "www.citymesh-connect.be",
+    "www.citymesh-connect.com",
+    "www.citymesh.guide",
+    "www.ncentric.cloud",
+    "www.ncentric.com",
+    "www5b.citymesh.guide"
   ]
 }
