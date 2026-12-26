@@ -1,6 +1,1 @@
-https://hcp.edpnet.nl/.gitignore [200]
-https://livechat.edpnet.net/.well-known/security.txt [200]
-https://maintenance.citymesh.com/index [307] -> /
-https://maintenance.citymesh.com/index.html [307] -> /
-https://mediaserver.safety-drones.com/crossdomain.xml [200]
-https://msg-viewer.citymesh.net/.well-known/security.txt [200]
+https://livechat.citymesh.com/index.php [200]
