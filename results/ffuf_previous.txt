@@ -1,8 +1,3 @@
-https://order.edpnet.be/Articles [307] -> /en/articles/17983786058E
-https://order.edpnet.be/Contact [307] -> /en/contact/1798378610B1
-https://order.edpnet.be/articles [307] -> /en/articles/1798378730D8
-https://order.edpnet.be/checkout [307] -> /en/shop
-https://order.edpnet.be/contact [307] -> /en/contact/1798378863AD
-https://order.edpnet.be/prepaid [307] -> /en/prepaid/1798379407CD
-https://order.edpnet.be/register [307] -> /en/internet
-https://order.edpnet.be/shop [200]
+https://hcp.edpnet.net/.gitignore [200]
+https://hcp.edpnet.net/index.php [302] -> https://hcp.edpnet.net/
+https://livechat.citymesh.com/index.php [200]
