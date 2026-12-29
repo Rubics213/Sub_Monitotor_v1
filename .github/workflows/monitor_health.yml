@@ -1,0 +1,74 @@
+name: Citymesh Monitor Health
+
+# Dead-man's-switch for the main Subdomain Monitor workflow.
+# Runs after the 6-hourly monitor slots; alerts when no successful monitor run
+# has completed within 9 hours (broken schedule, hung job, repeated failures).
+# Immediate per-run failures are also posted by the monitor job itself.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # 00:17, 06:17, 12:17, 18:17 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: citymesh-monitor-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Check monitor heartbeat
+        id: health
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          OUT=$(python3 scripts/monitor_health.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow "Subdomain_Monitor_V0.01.yml" \
+            --max-age-hours 9 2>&1)
+          RC=$?
+          set -e
+          printf '%s\n' "$OUT"
+          {
+            echo "message<<MONITOR_HEALTH_EOF"
+            printf '%s\n' "$OUT"
+            echo "MONITOR_HEALTH_EOF"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$RC" -eq 2 ]; then
+            echo "alert=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "alert=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$RC" -eq 1 ]; then
+            echo "::error::monitor health check could not query GitHub Actions"
+            exit 1
+          fi
+
+      - name: Notify Discord if heartbeat alert
+        if: steps.health.outputs.alert == 'true'
+        env:
+          MESSAGE: ${{ steps.health.outputs.message }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::warning::DISCORD_WEBHOOK_URL is not set - cannot send heartbeat alert"
+            exit 0
+          fi
+          CONTENT=$(printf '**Citymesh monitor heartbeat ALERT**\n```\n%s\n```\nRuns: %s/%s/actions/workflows/Subdomain_Monitor_V0.01.yml' \
+            "$MESSAGE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL")
+          echo "Discord webhook response: $CODE"
+          [ "$CODE" -ge 200 ] && [ "$CODE" -lt 300 ]

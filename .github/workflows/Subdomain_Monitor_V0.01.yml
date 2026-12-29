@@ -2662,3 +2662,17 @@ jobs:
           else
             echo "Intigriti header configured: X-Intigriti-Username set (handle redacted)."
           fi
+
+      - name: Notify Discord if monitor job failed
+        if: failure() || cancelled()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::warning::DISCORD_WEBHOOK_URL is not set - cannot send failure notification"
+            exit 0
+          fi
+          CONTENT=$(printf '**Citymesh monitor run FAILED or was cancelled**\nRun: %s\nTime: %s\nCheck the Actions log for the failing step; baselines may be unchanged if the run stopped before the update step.' \
+            "$RUN_URL" "$(date -u '+%Y-%m-%d %H:%M UTC')")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL" || true
