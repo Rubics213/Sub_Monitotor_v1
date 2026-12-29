@@ -4520,9 +4520,6 @@ smartcooler-test.redbull.com
 smartcooler.redbull.com
 smartcooler2.redbull.com
 smartcooler2ec2-q.redbull.com
-smartedit-dev.redbullshop.com
-smartedit-stage.redbullshop.com
-smartedit.redbullshop.com
 smartsheet.redbullmediahouse.com
 smarturl-d.redbull.com
 smarturl-q.redbull.com
