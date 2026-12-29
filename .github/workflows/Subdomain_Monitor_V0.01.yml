@@ -156,6 +156,7 @@ jobs:
               COHERE_RESPONSE=$(curl -sS --max-time 120 -X POST "https://api.cohere.com/v2/chat" \
                 -H "Content-Type: application/json" -H "Authorization: Bearer $KEY_VAL" -d "$COHERE_PAYLOAD" || true)
               SUMMARY=$(echo "$COHERE_RESPONSE" | jq -r '.message.content[0].text // empty' 2>/dev/null || echo "")
+              [ -n "$SUMMARY" ] || echo "Cohere $KEY_VAR failed: $(printf '%.240s' "$COHERE_RESPONSE")"
               if [ -n "$SUMMARY" ]; then
                 PROVIDER="Cohere ($KEY_VAR, fallback)"
                 break
@@ -728,6 +729,7 @@ jobs:
                 -H "Authorization: Bearer $KEY_VAL" \
                 -d "$COHERE_PAYLOAD" || true)
               SUMMARY=$(echo "$COHERE_RESPONSE" | jq -r '.message.content[0].text // empty' 2>/dev/null || echo "")
+              [ -n "$SUMMARY" ] || echo "Cohere $KEY_VAR failed: $(printf '%.240s' "$COHERE_RESPONSE")"
               if [ -n "$SUMMARY" ]; then
                 PROVIDER="Cohere ($KEY_VAR, fallback)"
                 break
@@ -823,6 +825,7 @@ jobs:
               COHERE_RESPONSE=$(curl -sS --max-time 120 -X POST "https://api.cohere.com/v2/chat" \
                 -H "Content-Type: application/json" -H "Authorization: Bearer $KEY_VAL" -d "$COHERE_PAYLOAD" || true)
               AI_OUTPUT=$(echo "$COHERE_RESPONSE" | jq -r '.message.content[0].text // empty' 2>/dev/null || echo "")
+              [ -n "$AI_OUTPUT" ] || echo "Cohere $KEY_VAR failed: $(printf '%.240s' "$COHERE_RESPONSE")"
               if [ -n "$AI_OUTPUT" ]; then
                 PROVIDER="Cohere ($KEY_VAR, fallback)"
                 break
@@ -1445,6 +1448,7 @@ jobs:
               COHERE_RESPONSE=$(curl -sS --max-time 120 -X POST "https://api.cohere.com/v2/chat" \
                 -H "Content-Type: application/json" -H "Authorization: Bearer $KEY_VAL" -d "$COHERE_PAYLOAD" || true)
               SUMMARY=$(echo "$COHERE_RESPONSE" | jq -r '.message.content[0].text // empty' 2>/dev/null || echo "")
+              [ -n "$SUMMARY" ] || echo "Cohere $KEY_VAR failed: $(printf '%.240s' "$COHERE_RESPONSE")"
               if [ -n "$SUMMARY" ]; then PROVIDER="Cohere ($KEY_VAR, fallback)"; break; fi
             done
           fi
@@ -2408,6 +2412,7 @@ jobs:
               COHERE_RESPONSE=$(curl -sS --max-time 120 -X POST "https://api.cohere.com/v2/chat" \
                 -H "Content-Type: application/json" -H "Authorization: Bearer $KEY_VAL" -d "$COHERE_PAYLOAD" || true)
               SUMMARY=$(echo "$COHERE_RESPONSE" | jq -r '.message.content[0].text // empty' 2>/dev/null || echo "")
+              [ -n "$SUMMARY" ] || echo "Cohere $KEY_VAR failed: $(printf '%.240s' "$COHERE_RESPONSE")"
               if [ -n "$SUMMARY" ]; then PROVIDER="Cohere ($KEY_VAR, fallback)"; break; fi
             done
           fi

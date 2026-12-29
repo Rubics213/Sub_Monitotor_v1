@@ -17,12 +17,15 @@
 #
 # The two keys belong to different services:
 #
-#   DEEPSEEK_OPENCODE_KEY -> OpenCode Console free model deepseek-v4.1-flash-free.
-#     Console answers 403 to the free models from anything that is not the
-#     OpenCode client, even with a valid Console key, so the helper runs the
-#     real `opencode run` CLI (which identifies itself as the OpenCode client
-#     and uses the free model legitimately). The CLI is installed on demand
-#     the first time the tier is reached.
+#   DEEPSEEK_OPENCODE_KEY -> OpenCode Console free models (zero-retention /
+#     no-training list; default deepseek-v4.1-flash-free, hy4-flash-free,
+#     subq-savant-1.4-free, muse-ember-1.1-free). Console answers 403 to free
+#     models from anything that is not the OpenCode client, even with a valid
+#     Console key, so the helper runs the real `opencode run` CLI (which
+#     identifies itself as the OpenCode client and uses the free models
+#     legitimately). Free quota is metered per model, so the helper rotates to
+#     the next model when one reports a usage limit. The CLI is installed on
+#     demand the first time the tier is reached.
 #
 #   DEEPSEEK_API_KEY      -> https://api.deepseek.com/v1/chat/completions
 #     model deepseek-flash (only live id; aliases retired 2026-07). The old
@@ -63,11 +66,20 @@ _opencode_ensure_cli() {
   return 1
 }
 
-# Call the free Console model through the OpenCode CLI. Prints the reply text
+# Call the free Console models through the OpenCode CLI. Prints the reply text
 # on stdout, diagnostics on stderr, empty stdout on failure.
+#
+# Free Console quota is metered per model; the provider error itself says
+# "or switch models", so try a short list of free models that document
+# zero-retention / no-training before giving up. OPENCODE_FREE_MODELS overrides
+# the list (space-separated model ids without the opencode/ prefix);
+# OPENCODE_FREE_BUDGET bounds the whole loop in seconds.
 opencode_console_complete() {
   local prompt="${1:-}"
-  local workdir cfg raw out errfile rc=0 errmsg stderr_tail
+  local workdir cfg raw out errfile rc errmsg stderr_tail combined model
+  local models="${OPENCODE_FREE_MODELS:-deepseek-v4.1-flash-free hy4-flash-free subq-savant-1.4-free muse-ember-1.1-free}"
+  local budget="${OPENCODE_FREE_BUDGET:-150}"
+  local started now remaining per_model
 
   if [ -z "${DEEPSEEK_OPENCODE_KEY:-}" ]; then
     echo "deepseek: DEEPSEEK_OPENCODE_KEY is empty - skipped" >&2
@@ -104,37 +116,56 @@ opencode_console_complete() {
 JSON
 )
 
-  raw=$(cd "$workdir/work" && \
-    OPENCODE_API_KEY="$DEEPSEEK_OPENCODE_KEY" \
-    OPENCODE_CONFIG_CONTENT="$cfg" \
-    OPENCODE_DISABLE_AUTOUPDATE=1 \
-    OPENCODE_DISABLE_MODELS_FETCH=1 \
-    XDG_DATA_HOME="$workdir/data" \
-    XDG_CONFIG_HOME="$workdir/config" \
-    XDG_STATE_HOME="$workdir/state" \
-    XDG_CACHE_HOME="$workdir/cache" \
-    timeout -k 10 120 "$OPENCODE_BIN" run --standalone --archived \
-      --title "Citymesh AI triage" --format json \
-      -m opencode/deepseek-v4.1-flash-free -- "$prompt" \
-      2>"$errfile") || rc=$?
+  started=$(date +%s)
+  for model in $models; do
+    now=$(date +%s)
+    remaining=$((budget - (now - started)))
+    if [ "$remaining" -le 0 ]; then
+      echo "deepseek: OpenCode free-model budget (${budget}s) exhausted before opencode/$model" >&2
+      break
+    fi
+    per_model=$((remaining < 90 ? remaining : 90))
+    rc=0
+    raw=$(cd "$workdir/work" && \
+      OPENCODE_API_KEY="$DEEPSEEK_OPENCODE_KEY" \
+      OPENCODE_CONFIG_CONTENT="$cfg" \
+      OPENCODE_DISABLE_AUTOUPDATE=1 \
+      OPENCODE_DISABLE_MODELS_FETCH=1 \
+      XDG_DATA_HOME="$workdir/data" \
+      XDG_CONFIG_HOME="$workdir/config" \
+      XDG_STATE_HOME="$workdir/state" \
+      XDG_CACHE_HOME="$workdir/cache" \
+      timeout -k 10 "$per_model" "$OPENCODE_BIN" run --standalone --archived \
+        --title "Citymesh AI triage" --format json \
+        -m "opencode/$model" -- "$prompt" \
+        2>"$errfile") || rc=$?
 
-  # Parse line by line with fromjson? so a stray non-JSON line on stdout cannot
-  # make jq drop the whole reply.
-  out=$(printf '%s\n' "$raw" | jq -Rr 'fromjson? | select(type == "object" and .type == "text") | .part.text // empty' 2>/dev/null || true)
+    # Parse line by line with fromjson? so a stray non-JSON line on stdout cannot
+    # make jq drop the whole reply.
+    out=$(printf '%s\n' "$raw" | jq -Rr 'fromjson? | select(type == "object" and .type == "text") | .part.text // empty' 2>/dev/null || true)
 
-  if [ -n "$out" ]; then
-    echo "deepseek: ok with DEEPSEEK_OPENCODE_KEY (OpenCode Console free model deepseek-v4.1-flash-free)" >&2
-    rm -rf "$workdir"
-    printf '%s' "$out"
-    return 0
-  fi
+    if [ -n "$out" ]; then
+      echo "deepseek: ok with DEEPSEEK_OPENCODE_KEY (OpenCode Console free model opencode/$model)" >&2
+      rm -rf "$workdir"
+      printf '%s' "$out"
+      return 0
+    fi
 
-  errmsg=$(printf '%s\n' "$raw" | jq -Rr 'fromjson? | select(type == "object" and .type == "error") | (.error.message // .error.type // "error")' 2>/dev/null | tr '\n' ';' || true)
-  stderr_tail=$(tail -c 240 "$errfile" 2>/dev/null | tr '\n' ' ' || true)
-  if [ "$rc" -eq 124 ]; then
-    errmsg="timed out after 120s${errmsg:+; $errmsg}"
-  fi
-  echo "deepseek: DEEPSEEK_OPENCODE_KEY failed (OpenCode Console free model): ${errmsg:-no text in output}${stderr_tail:+ | stderr: $stderr_tail}" >&2
+    errmsg=$(printf '%s\n' "$raw" | jq -Rr 'fromjson? | select(type == "object" and .type == "error") | (.error.message // .error.type // "error")' 2>/dev/null | tr '\n' ';' || true)
+    stderr_tail=$(tail -c 240 "$errfile" 2>/dev/null | tr '\n' ' ' || true)
+    if [ "$rc" -eq 124 ]; then
+      errmsg="timed out after ${per_model}s${errmsg:+; $errmsg}"
+    fi
+    echo "deepseek: DEEPSEEK_OPENCODE_KEY failed (opencode/$model): ${errmsg:-no text in output}${stderr_tail:+ | stderr: $stderr_tail}" >&2
+
+    # Wrong/rejected key cannot be fixed by another model id: stop the loop.
+    combined="$errmsg $stderr_tail"
+    if printf '%s' "$combined" | grep -Eqi 'Reconnect OpenCode Console|provider\.auth|authentication_error|invalid api key|unauthorized|\b401\b'; then
+      echo "deepseek: auth error - not trying more free models" >&2
+      break
+    fi
+  done
+
   rm -rf "$workdir"
   return 0
 }
