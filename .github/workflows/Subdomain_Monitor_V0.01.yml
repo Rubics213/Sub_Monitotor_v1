@@ -2749,12 +2749,24 @@ jobs:
           PYEOF
           cp -f results/fuzz_log.json results/fuzz_log_last_run.json 2>/dev/null || true
 
+      - name: Update central asset state/lifecycle
+        run: |
+          python3 scripts/asset_state.py \
+            --state monitor/asset_state.json \
+            --summary results/state_summary.json \
+            --subdomains results/current.txt \
+            --alive results/current_alive_hosts.txt \
+            --targets targets.txt \
+            --excluded excluded.txt \
+            --run-id "${{ github.run_id }}" \
+            --stale-after 4
+
       - name: Commit updated results
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/js_endpoints_previous.txt results/js_routes_previous.txt results/takeover_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json
+          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/js_endpoints_previous.txt results/js_routes_previous.txt results/takeover_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json monitor/asset_state.json
           git diff --cached --quiet || git commit -m "Update baselines [skip ci]"
           # Other workflows (Red Bull, BBOT) also push to main on their own
           # schedules. Run #67 died here with "! [rejected] main -> main
@@ -2814,6 +2826,13 @@ jobs:
           TAKEOVER_TOTAL=${TAKEOVER_TOTAL:-0}
           TAKEOVER_NEW=$(wc -l < results/takeover_new.txt 2>/dev/null | tr -d ' ')
           TAKEOVER_NEW=${TAKEOVER_NEW:-0}
+          STATE_TRACKED=$(jq -r '.tracked_hosts // 0' results/state_summary.json 2>/dev/null || echo 0)
+          STATE_LIVE=$(jq -r '.live_hosts // 0' results/state_summary.json 2>/dev/null || echo 0)
+          STATE_STALE=$(jq -r '.stale_hosts // 0' results/state_summary.json 2>/dev/null || echo 0)
+          STATE_NEW=$(jq -r '.new_hosts // 0' results/state_summary.json 2>/dev/null || echo 0)
+          STATE_NEWLY_LIVE=$(jq -r '.newly_live // 0' results/state_summary.json 2>/dev/null || echo 0)
+          STATE_REVIVED=$(jq -r '.revived_hosts // 0' results/state_summary.json 2>/dev/null || echo 0)
+          STATE_NEWLY_STALE=$(jq -r '.newly_stale // 0' results/state_summary.json 2>/dev/null || echo 0)
           PRIORITIZED="${{ steps.prioritize.outputs.prioritized }}"
 
           {
@@ -2841,6 +2860,8 @@ jobs:
             echo "| Passive URLs (high-signal, query values stripped) | $PASSIVE_URLS_TOTAL | $PASSIVE_URLS_NEW |"
             echo "| Passive query parameter names | — | $PASSIVE_PARAMS_NEW |"
             echo "| Active candidate params (arjun) | — | $ACTIVE_PARAMS_NEW |"
+            echo "| Asset state: tracked hosts (live / stale) | $STATE_TRACKED ($STATE_LIVE / $STATE_STALE) | — |"
+            echo "| Host lifecycle transitions | — | new $STATE_NEW / newly-live $STATE_NEWLY_LIVE / revived $STATE_REVIVED / newly-stale $STATE_NEWLY_STALE |"
             echo "| Full-backlog header lines (weekly / manual test) | $FULL_HEADERS_LINES | — |"
             echo ""
             if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ] && [ "$PASSIVE_URLS_NEW" = "0" ] && [ "$PASSIVE_PARAMS_NEW" = "0" ] && [ "$ACTIVE_PARAMS_NEW" = "0" ] && [ "$JS_ENDPOINTS_NEW" = "0" ] && [ "$JS_ROUTES_NEW" = "0" ] && [ "$TAKEOVER_NEW" = "0" ]; then
