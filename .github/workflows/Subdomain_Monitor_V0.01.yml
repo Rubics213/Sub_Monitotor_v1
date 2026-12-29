@@ -447,10 +447,15 @@ jobs:
       - name: Diff against previous alive hosts
         id: diff
         run: |
+          # previous_alive_hosts.txt is a cumulative "seen ever" baseline (union
+          # of every run), not just the last run's alive list. Subfinder/httpx
+          # results flap by ~200 hosts between runs, so diffing against the last
+          # snapshot re-announced old hosts as "new" almost every run.
           if [ -f results/previous_alive_hosts.txt ]; then
-            comm -13 results/previous_alive_hosts.txt results/current_alive_hosts.txt > results/new_hosts.txt
+            comm -13 <(LC_ALL=C sort -u results/previous_alive_hosts.txt) \
+                     <(LC_ALL=C sort -u results/current_alive_hosts.txt) > results/new_hosts.txt
           else
-            cp results/current_alive_hosts.txt results/new_hosts.txt
+            LC_ALL=C sort -u results/current_alive_hosts.txt > results/new_hosts.txt
           fi
 
           NEW_COUNT=$(wc -l < results/new_hosts.txt | tr -d ' ')
@@ -505,14 +510,22 @@ jobs:
           #      only on Sundays or when full_scan=true is passed explicitly
           #      (manual dispatch is delta by default so a smoke-test dispatch
           #      cannot silently turn into a multi-hour scan).
-          if [ -s results/new_hosts.txt ] && [ "${{ inputs.full_scan }}" != "true" ] \
-             && [ "$(date -u +%u)" != "7" ]; then
+          # Delta is the default: only unseen hosts are scanned. The old
+          # condition tested `[ -s new_hosts.txt ]` first, so a run with ZERO new
+          # hosts fell through to the full ~450-host sweep every 6 hours —
+          # identical results, hours of requests. Empty delta now means an
+          # empty target list (nuclei runs nothing); Sunday or full_scan=true
+          # is the only full-sweep path.
+          if [ "${{ inputs.full_scan }}" = "true" ] || [ "$(date -u +%u)" = "7" ]; then
+            cp results/current_alive.txt results/nuclei_targets.txt
+            echo "nuclei full mode: $(wc -l < results/nuclei_targets.txt | tr -d ' ') host(s)"
+          elif [ -s results/new_hosts.txt ]; then
             grep -F -f results/new_hosts.txt results/current_alive.txt \
               > results/nuclei_targets.txt || true
             echo "nuclei delta mode: $(wc -l < results/nuclei_targets.txt | tr -d ' ') new host(s)"
           else
-            cp results/current_alive.txt results/nuclei_targets.txt
-            echo "nuclei full mode: $(wc -l < results/nuclei_targets.txt | tr -d ' ') host(s)"
+            : > results/nuclei_targets.txt
+            echo "nuclei delta mode: no new hosts - skipping nuclei"
           fi
 
           GROUPS_DIR="results/nuclei_groups"
@@ -632,9 +645,10 @@ jobs:
         id: nuclei_diff
         run: |
           if [ -f results/nuclei_previous.txt ]; then
-            comm -13 results/nuclei_previous.txt results/nuclei_current.txt > results/nuclei_new.txt
+            comm -13 <(LC_ALL=C sort -u results/nuclei_previous.txt) \
+                     <(LC_ALL=C sort -u results/nuclei_current.txt) > results/nuclei_new.txt
           else
-            cp results/nuclei_current.txt results/nuclei_new.txt
+            LC_ALL=C sort -u results/nuclei_current.txt > results/nuclei_new.txt
           fi
 
           NEW_FINDINGS=$(wc -l < results/nuclei_new.txt | tr -d ' ')
@@ -1258,13 +1272,50 @@ jobs:
       - name: Diff ffuf findings against previous run
         id: ffuf_diff
         run: |
+          # ffuf_previous.txt is a cumulative baseline of finding KEYS
+          # ("URL [status]", no redirect target): only 8 hosts are fuzzed per
+          # run by the rotation, so overwriting the baseline with one batch
+          # made every revisited host look new again. Redirect targets like
+          # /en/articles/1798512314D3 also carry a per-request cache token, so
+          # the key drops the " -> target" suffix to stop that churn.
+          awk '{sub(/ -> .*/, ""); print}' results/ffuf_current.txt \
+            | LC_ALL=C sort -u > results/ffuf_current_keys.txt
           if [ -f results/ffuf_previous.txt ]; then
-            comm -13 results/ffuf_previous.txt results/ffuf_current.txt > results/ffuf_new.txt
+            awk '{sub(/ -> .*/, ""); print}' results/ffuf_previous.txt \
+              | LC_ALL=C sort -u > results/ffuf_previous_keys.txt
+            comm -13 results/ffuf_previous_keys.txt results/ffuf_current_keys.txt \
+              > results/ffuf_new_keys.txt
           else
-            cp results/ffuf_current.txt results/ffuf_new.txt
+            cp results/ffuf_current_keys.txt results/ffuf_new_keys.txt
           fi
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          keys = {l.strip() for l in Path("results/ffuf_new_keys.txt").read_text().splitlines() if l.strip()}
+          rows = []
+          for line in Path("results/ffuf_current.txt").read_text().splitlines():
+              if line.strip() and line.split(" -> ", 1)[0] in keys:
+                  rows.append(line)
+          Path("results/ffuf_new.txt").write_text("".join(r + "\n" for r in sorted(set(rows))))
+          PYEOF
           NEW_PATHS=$(wc -l < results/ffuf_new.txt | tr -d ' ')
           echo "new_paths=$NEW_PATHS" >> "$GITHUB_OUTPUT"
+
+          # Soft-404/catch-all suspects are per-host warnings; alert only for
+          # hosts not already flagged in a previous run.
+          if [ -f results/ffuf_suspect_hosts.txt ]; then
+            awk '{print $1}' results/ffuf_suspect_hosts.txt \
+              | LC_ALL=C sort -u > results/ffuf_suspects_current.txt
+          else
+            : > results/ffuf_suspects_current.txt
+          fi
+          if [ -f results/ffuf_suspects_previous.txt ]; then
+            comm -13 <(LC_ALL=C sort -u results/ffuf_suspects_previous.txt) \
+                     results/ffuf_suspects_current.txt > results/ffuf_suspects_new.txt
+          else
+            cp results/ffuf_suspects_current.txt results/ffuf_suspects_new.txt
+          fi
+          NEW_SUSPECTS=$(wc -l < results/ffuf_suspects_new.txt | tr -d ' ')
+          echo "new_suspects=$NEW_SUSPECTS" >> "$GITHUB_OUTPUT"
 
       - name: Capture server headers for confirmed findings (delta, every run)
         if: steps.ffuf_diff.outputs.new_paths != '0'
@@ -1413,15 +1464,13 @@ jobs:
           PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
           curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 
-      - name: Notify Discord if any host looks like a soft-404 false-positive source
-        if: hashFiles('results/ffuf_suspect_hosts.txt') != ''
+      - name: Notify Discord if a host newly looks like a soft-404 false-positive source
+        if: steps.ffuf_diff.outputs.new_suspects != '0'
         run: |
-          if [ -s results/ffuf_suspect_hosts.txt ]; then
-            SUSPECTS=$(cat results/ffuf_suspect_hosts.txt)
-            CONTENT=$(printf "**Warning: possible soft-404 false positives (Citymesh ffuf run):**\nThese hosts matched over 60%% of the wordlist — likely a catch-all page, not real paths. Treat their findings as unreliable until manually checked.\n\`\`\`\n%s\n\`\`\`" "$SUSPECTS")
-            PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
-            curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
-          fi
+          SUSPECTS=$(cat results/ffuf_suspects_new.txt)
+          CONTENT=$(printf "**Warning: new possible soft-404 false-positive host(s) (Citymesh ffuf run):**\nThese hosts matched over 60%% of the wordlist — likely a catch-all page, not real paths. Treat their findings as unreliable until manually checked.\n\`\`\`\n%s\n\`\`\`" "$SUSPECTS")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 
       - name: Attempt 403 bypass on restricted paths found
         run: |
@@ -1814,9 +1863,10 @@ jobs:
         id: bypass_diff
         run: |
           if [ -f results/bypass_previous.txt ]; then
-            comm -13 results/bypass_previous.txt results/bypass_current.txt > results/bypass_new.txt
+            comm -13 <(LC_ALL=C sort -u results/bypass_previous.txt) \
+                     <(LC_ALL=C sort -u results/bypass_current.txt) > results/bypass_new.txt
           else
-            cp results/bypass_current.txt results/bypass_new.txt
+            LC_ALL=C sort -u results/bypass_current.txt > results/bypass_new.txt
           fi
           NEW_BYPASSES=$(wc -l < results/bypass_new.txt | tr -d ' ')
           echo "new_bypasses=$NEW_BYPASSES" >> "$GITHUB_OUTPUT"
@@ -2012,7 +2062,10 @@ jobs:
               if any(m in body for m in MAP_MARKERS):
                   sourcemaps.append(map_url)
                   for m in SECRET_RE.findall(body):
-                      tok = m[0] if isinstance(m, tuple) else m
+                      # Alternation has 6 capture groups, so findall returns a
+                      # tuple with one non-empty entry; m[0] only matched AKIA
+                      # and silently dropped AIza/xox/JWT/private-key hits.
+                      tok = next((g for g in m if g), None) if isinstance(m, tuple) else m
                       if not tok:
                           continue
                       if "PRIVATE KEY" in tok:
@@ -2052,11 +2105,26 @@ jobs:
           # `grep -c ... || echo 0` produced a two-line value ("0\n0") and
           # `echo "js_maps=$NEW_MAPS" >> $GITHUB_OUTPUT` then failed the step
           # with "Invalid format '0'". awk always emits exactly one line.
-          NEW_MAPS=$(awk '/^http/{n++} END{print n+0}' results/js_sourcemaps_current.txt 2>/dev/null || echo 0)
+          #
+          # js_sourcemaps_current.txt lists every live map found in this batch.
+          # The old count treated all of them as new and re-notified every run;
+          # only maps absent from the cumulative baseline are new.
+          if [ -f results/js_sourcemaps_current.txt ]; then
+            if [ -f results/js_sourcemaps_previous.txt ]; then
+              comm -13 <(LC_ALL=C sort -u results/js_sourcemaps_previous.txt) \
+                       <(LC_ALL=C sort -u results/js_sourcemaps_current.txt) \
+                > results/js_sourcemaps_new.txt
+            else
+              LC_ALL=C sort -u results/js_sourcemaps_current.txt > results/js_sourcemaps_new.txt
+            fi
+          else
+            : > results/js_sourcemaps_new.txt
+          fi
+          NEW_MAPS=$(awk '/^http/{n++} END{print n+0}' results/js_sourcemaps_new.txt 2>/dev/null || echo 0)
           CHANGED=$(awk '/^http/{n++} END{print n+0}' results/js_bundle_changed.txt 2>/dev/null || echo 0)
           echo "js_maps=$NEW_MAPS" >> "$GITHUB_OUTPUT"
           echo "js_ch=$CHANGED" >> "$GITHUB_OUTPUT"
-          echo "Live source maps: $NEW_MAPS | Changed bundles: $CHANGED"
+          echo "New live source maps: $NEW_MAPS | Changed bundles: $CHANGED"
 
       - name: Diff JS secret findings against previous run
         id: js_diff
@@ -2073,9 +2141,10 @@ jobs:
             --jsdir js_files \
             --rejects results/js_secret_rejects.txt
           if [ -f results/js_secrets_previous.txt ]; then
-            comm -13 results/js_secrets_previous.txt results/js_secrets_current.txt > results/js_secrets_new.txt
+            comm -13 <(LC_ALL=C sort -u results/js_secrets_previous.txt) \
+                     <(LC_ALL=C sort -u results/js_secrets_current.txt) > results/js_secrets_new.txt
           else
-            cp results/js_secrets_current.txt results/js_secrets_new.txt
+            LC_ALL=C sort -u results/js_secrets_current.txt > results/js_secrets_new.txt
           fi
           NEW_SECRETS=$(wc -l < results/js_secrets_new.txt | tr -d ' ')
           echo "new_secrets=$NEW_SECRETS" >> "$GITHUB_OUTPUT"
@@ -2088,8 +2157,8 @@ jobs:
           # stays in the workflow artifact for manual investigation.
           FINDINGS=$(head -n 60 results/js_secrets_new.txt | cut -c1-72 | paste -d'' - - /dev/null 2>/dev/null || true)
           FINDINGS=$(echo "$FINDINGS" | head -c 1500)
-          MAPS=$(head -n 10 results/js_sourcemaps_current.txt | cut -c1-100)
-          [ "$MAPS" = "" ] || MAPS=$'\n**Source maps exposed:**\n'"$MAPS"
+          MAPS=$(head -n 10 results/js_sourcemaps_new.txt | cut -c1-100)
+          [ "$MAPS" = "" ] || MAPS=$'\n**New source maps exposed:**\n'"$MAPS"
           CHANGED=$(head -n 10 results/js_bundle_changed.txt | cut -c1-100)
           [ "$CHANGED" = "" ] || CHANGED=$'\n**Bundles changed (rescan flag):**\n'"$CHANGED"
           CONTENT=$(printf "**Possible secrets found in JS files (Citymesh) — REDACTED preview, verify manually in the artifact:**%s%s\n\`\`\`\n%s\n\`\`\`" "$MAPS" "$CHANGED" "$FINDINGS")
@@ -2399,14 +2468,100 @@ jobs:
       - name: Update previous results
         if: always()
         run: |
-          cp results/current.txt results/previous.txt
-          cp results/current_alive.txt results/previous_alive.txt
-          cp results/current_alive_hosts.txt results/previous_alive_hosts.txt
-          cp results/nuclei_current.txt results/nuclei_previous.txt
-          cp results/ffuf_current.txt results/ffuf_previous.txt
-          cp results/bypass_current.txt results/bypass_previous.txt
-          cp results/js_secrets_current.txt results/js_secrets_previous.txt
-          cp results/js_hashes_current.txt results/js_hashes_previous.txt
+          python3 - <<'PYEOF'
+          # Baselines are cumulative ("seen ever"), not last-run snapshots:
+          #  - running only the new/changed delta means a finding seen before is
+          #    never announced twice, even if subfinder/httpx/rotation would
+          #    otherwise make it drop out and come back;
+          #  - a stage's baseline is only touched when its diff step completed
+          #    (the *_new.txt marker exists), so a crash mid-scan cannot swallow
+          #    unreported findings.
+          import os
+          from pathlib import Path
+
+          R = Path("results")
+          R.mkdir(parents=True, exist_ok=True)
+
+          def lines_of(path):
+              if not path.exists():
+                  return set()
+              return {l.strip() for l in path.read_text(errors="ignore").splitlines() if l.strip()}
+
+          def write_sorted(path, lines):
+              tmp = path.with_suffix(path.suffix + ".tmp")
+              tmp.write_text("".join(l + "\n" for l in sorted(lines)))
+              os.replace(tmp, path)
+
+          def union_baseline(prev_name, cur_name, marker):
+              prev = R / prev_name
+              cur = R / cur_name
+              if not (R / marker).exists() or not cur.exists():
+                  prev.touch(exist_ok=True)
+                  return
+              combined = lines_of(prev) | lines_of(cur)
+              write_sorted(prev, combined)
+
+          def copy_snapshot(prev_name, cur_name):
+              prev = R / prev_name
+              cur = R / cur_name
+              if cur.exists():
+                  tmp = prev.with_suffix(prev.suffix + ".tmp")
+                  tmp.write_bytes(cur.read_bytes())
+                  os.replace(tmp, prev)
+              else:
+                  prev.touch(exist_ok=True)
+
+          copy_snapshot("previous.txt", "current.txt")
+          copy_snapshot("previous_alive.txt", "current_alive.txt")
+
+          union_baseline("previous_alive_hosts.txt", "current_alive_hosts.txt", "new_hosts.txt")
+
+          # Key-only ffuf baseline ("URL [status]", no dynamic redirect target).
+          if (R / "ffuf_new_keys.txt").exists() and (R / "ffuf_current_keys.txt").exists():
+              prev = {
+                  l.split(" -> ", 1)[0]
+                  for l in lines_of(R / "ffuf_previous.txt")
+              }
+              combined = prev | lines_of(R / "ffuf_current_keys.txt")
+              write_sorted(R / "ffuf_previous.txt", combined)
+          else:
+              (R / "ffuf_previous.txt").touch(exist_ok=True)
+
+          union_baseline("ffuf_suspects_previous.txt", "ffuf_suspects_current.txt", "ffuf_suspects_new.txt")
+          union_baseline("nuclei_previous.txt", "nuclei_current.txt", "nuclei_new.txt")
+          union_baseline("bypass_previous.txt", "bypass_current.txt", "bypass_new.txt")
+          union_baseline("js_secrets_previous.txt", "js_secrets_current.txt", "js_secrets_new.txt")
+          union_baseline("js_sourcemaps_previous.txt", "js_sourcemaps_current.txt", "js_sourcemaps_new.txt")
+
+          # JS bundle hashes are a URL -> last-seen hash map. Keep hashes for URLs
+          # not crawled in this batch so drift is measured against the real last
+          # seen bundle rather than losing history every rotation.
+          hashes_prev = R / "js_hashes_previous.txt"
+          hashes_cur = R / "js_hashes_current.txt"
+          if (R / "js_secrets_new.txt").exists() and hashes_cur.exists():
+              mapping = {}
+              for p in (hashes_prev, hashes_cur):
+                  if p.exists():
+                      for l in p.read_text(errors="ignore").splitlines():
+                          if "|" in l:
+                              h, u = l.split("|", 1)
+                              mapping[u.strip()] = h.strip()
+              tmp = hashes_prev.with_suffix(".txt.tmp")
+              tmp.write_text("".join(f"{h}|{u}\n" for u, h in sorted(mapping.items())))
+              os.replace(tmp, hashes_prev)
+          else:
+              hashes_prev.touch(exist_ok=True)
+
+          for name in (
+              "previous.txt", "previous_alive.txt", "previous_alive_hosts.txt",
+              "nuclei_previous.txt", "ffuf_previous.txt", "bypass_previous.txt",
+              "js_secrets_previous.txt", "js_hashes_previous.txt",
+              "js_sourcemaps_previous.txt", "ffuf_suspects_previous.txt",
+          ):
+              (R / name).touch(exist_ok=True)
+
+          print("Baselines updated (cumulative).")
+          PYEOF
           cp -f results/fuzz_log.json results/fuzz_log_last_run.json 2>/dev/null || true
 
       - name: Commit updated results
@@ -2414,7 +2569,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/fuzz_log.json
+          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/fuzz_log.json
           git diff --cached --quiet || git commit -m "Update baselines [skip ci]"
           # Other workflows (Red Bull, BBOT) also push to main on their own
           # schedules. Run #67 died here with "! [rejected] main -> main
@@ -2449,6 +2604,12 @@ jobs:
           NEW_SECRETS=$(wc -l < results/js_secrets_new.txt 2>/dev/null | tr -d ' ' || echo 0)
           REJECTED_SECRETS=$(wc -l < results/js_secret_rejects.txt 2>/dev/null | tr -d ' ')
           REJECTED_SECRETS=${REJECTED_SECRETS:-0}
+          NEW_MAPS=$(wc -l < results/js_sourcemaps_new.txt 2>/dev/null | tr -d ' ')
+          NEW_MAPS=${NEW_MAPS:-0}
+          CHANGED_BUNDLES=$(wc -l < results/js_bundle_changed.txt 2>/dev/null | tr -d ' ')
+          CHANGED_BUNDLES=${CHANGED_BUNDLES:-0}
+          NEW_SUSPECTS=$(wc -l < results/ffuf_suspects_new.txt 2>/dev/null | tr -d ' ')
+          NEW_SUSPECTS=${NEW_SUSPECTS:-0}
           FULL_HEADERS_LINES=$(wc -l < results/findings_with_headers_full.txt 2>/dev/null | tr -d ' ' || echo 0)
           PRIORITIZED="${{ steps.prioritize.outputs.prioritized }}"
 
@@ -2467,10 +2628,13 @@ jobs:
             echo "| 403 bypasses | $TOTAL_BYPASSES | $NEW_BYPASSES |"
             echo "| JS files scanned | $JS_FILES_SCANNED | — |"
             echo "| Possible JS secrets | $TOTAL_SECRETS | $NEW_SECRETS |"
-            echo "| JS secret hits suppressed (placeholder / no key body) | $REJECTED_SECRETS | — |"
+            echo "| JS source maps exposed | — | $NEW_MAPS |"
+            echo "| JS bundles changed | — | $CHANGED_BUNDLES |"
+            echo "| ffuf soft-404 suspect hosts | — | $NEW_SUSPECTS |"
+            echo "| JS secret hits suppressed (placeholder / no key body / JS identifier) | $REJECTED_SECRETS | — |"
             echo "| Full-backlog header lines (weekly / manual test) | $FULL_HEADERS_LINES | — |"
             echo ""
-            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ]; then
+            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ]; then
               echo "No new findings this run — baseline unchanged."
             else
               echo "New findings this run — check Discord for details, or the \`results/\` artifacts below."

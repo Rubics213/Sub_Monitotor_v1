@@ -49,10 +49,38 @@ BEFORE = 60          # bytes of context to inspect before a marker
 AFTER = 400          # bytes to search for a key body after a marker
 
 
+GENERIC_APIKEY = re.compile(r"(?i)^api[_-]?key.*?[:=]\s*[\"'`]?(.+)$")
+
+
 def redact(token):
     """Keep enough of a hit to identify it in logs, never the whole value."""
     token = token.replace("\n", "\\n")
     return token if len(token) <= 56 else token[:56] + "..."
+
+
+def classify_generic_hit(token):
+    """Verdict for non-private-key hits, mainly the loose generic ApiKey regex.
+
+    The regex matches minified JS/property references such as
+    ``ApiKey:!0,promptRetentionDays`` (webpack's ``!0`` false literal) and
+    ``ApiKey:"googleCalendarApiKey``. Those are code identifiers, not
+    credentials. Keep known credential formats and anything that looks like a
+    random token (contains at least one digit); reject identifier-only values.
+    """
+    raw = token[len("SOURCEMAP-"):] if token.startswith("SOURCEMAP-") else token
+    if raw.startswith(("AKIA", "AIza", "xox", "eyJ")):
+        return True, "known credential format"
+    m = GENERIC_APIKEY.match(raw)
+    if not m:
+        return True, "unknown format - cannot verify"
+    value = m.group(1).rstrip("\"'`;,")
+    if re.match(r"^![01](?:\b|,)", value):
+        return False, "minified JS boolean/property reference, not a secret"
+    if "," in value:
+        return False, "JS property list, not a credential"
+    if value and all(not c.isdigit() for c in value) and re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", value):
+        return False, "identifier-like value without digits, not a credential"
+    return True, "credential-shaped value"
 
 
 def load_hashes(path):
@@ -120,8 +148,13 @@ def filter_hits(secrets_path, hashes_path, jsdir, rejects_path):
         url, token = line.rstrip("\n").split(" | ", 1)
 
         if "PRIVATE KEY" not in token:
-            accepted_lines.append(line if line.endswith("\n") else line + "\n")
-            kept += 1
+            keep, reason = classify_generic_hit(token)
+            if keep:
+                accepted_lines.append(line if line.endswith("\n") else line + "\n")
+                kept += 1
+            else:
+                reject_lines.append(f"{url} | {redact(token)} | {reason}")
+                rejected += 1
             continue
 
         # Source-map hits are matched in memory and never written to disk.
@@ -227,6 +260,27 @@ def selftest():
         filter_hits(secrets, hashes, jsdir, rejects)
         if not [l for l in open(secrets) if l.strip()]:
             failures.append("redacted source-map key: expected keep=True, got False")
+
+        # Generic ApiKey regex: minified JS/property references are not secrets;
+        # credential-shaped values (contain a digit) must be kept.
+        generic_cases = [
+            ("minified ApiKey boolean", "ApiKey:!0,promptRetentionDays", False),
+            ("ApiKey property name", 'ApiKey:"googleCalendarApiKey', False),
+            ("placeholder identifier", 'ApiKey:"YOUR_API_KEY_HERE"', False),
+            ("real-looking token", 'ApiKey:"a1b2c3d4e5f6g7h8i9j0"', True),
+            ("prefixed token", "api_key=sk_live_AbCdEf1234567890", True),
+            ("sourcemap AIza", "SOURCEMAP-AIzaSyBDo8arlGzy1SUznuYn25Ajp2W5zt9myQY", True),
+            ("sourcemap minified", "SOURCEMAP-ApiKey:!0,promptRetentionDays", False),
+        ]
+        with open(hashes, "w") as fh:
+            fh.write("")
+        for name, token, want_keep in generic_cases:
+            with open(secrets, "w") as fh:
+                fh.write(f"https://example.test/app.js | {token}\n")
+            filter_hits(secrets, hashes, jsdir, rejects)
+            got = bool([l for l in open(secrets) if l.strip()])
+            if got != want_keep:
+                failures.append(f"{name}: expected keep={want_keep}, got {got}")
 
     if failures:
         print("selftest FAILED")

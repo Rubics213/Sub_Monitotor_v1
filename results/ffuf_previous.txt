@@ -1,10 +1,10 @@
 https://hcp.edpnet.net/.gitignore [200]
-https://hcp.edpnet.net/index.php [302] -> https://hcp.edpnet.net/
-https://order.edpnet.nl/Articles [307] -> /en/articles/1798512314D3
-https://order.edpnet.nl/Contact [307] -> /en/contact/1798512320D5
-https://order.edpnet.nl/articles [307] -> /en/articles/17985124401E
-https://order.edpnet.nl/checkout [307] -> /en/shop
-https://order.edpnet.nl/contact [307] -> /en/contact/1798512572BE
-https://order.edpnet.nl/load [307] -> /en/be_dyn/0
-https://order.edpnet.nl/prepaid [307] -> /en/prepaid/1798513075B0
-https://order.edpnet.nl/register [307] -> /en/internet
+https://hcp.edpnet.net/index.php [302]
+https://order.edpnet.nl/Articles [307]
+https://order.edpnet.nl/Contact [307]
+https://order.edpnet.nl/articles [307]
+https://order.edpnet.nl/checkout [307]
+https://order.edpnet.nl/contact [307]
+https://order.edpnet.nl/load [307]
+https://order.edpnet.nl/prepaid [307]
+https://order.edpnet.nl/register [307]
