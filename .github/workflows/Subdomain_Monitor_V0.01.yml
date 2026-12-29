@@ -257,7 +257,14 @@ jobs:
           go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@v3.4.4
           go install -v github.com/ffuf/ffuf/v2@v2.1.0
           go install -v github.com/projectdiscovery/katana/cmd/katana@v1.1.1
+          go install -v github.com/lc/gau/v2/cmd/gau@v2.2.4
           echo "$HOME/go/bin" >> $GITHUB_PATH
+
+      - name: Install arjun for parameter discovery
+        run: |
+          python3 -m venv /tmp/arjun-venv
+          /tmp/arjun-venv/bin/pip install --disable-pip-version-check --quiet arjun==2.2.7
+          /tmp/arjun-venv/bin/arjun --help >/dev/null
 
       - name: Download wordlist for directory bruteforce
         run: |
@@ -2169,6 +2176,63 @@ jobs:
           PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
           curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 
+      - name: Passive URL + parameter discovery (gau + arjun)
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 scripts/passive_discovery.py \
+            --targets targets.txt \
+            --excluded excluded.txt \
+            --alive results/current_alive_hosts.txt \
+            --priority-file results/new_hosts.txt \
+            --priority-file results/ffuf_targets.txt \
+            --gau-bin gau \
+            --arjun-bin /tmp/arjun-venv/bin/arjun \
+            --max-hosts 50 \
+            --max-arjun-hosts 3 \
+            --rate-limit 5 \
+            --threads 2 \
+            --run-number "${GITHUB_RUN_NUMBER:-1}"
+
+      - name: Diff passive discovery findings against previous run
+        id: passive_diff
+        run: |
+          diff_set() {
+            prev="$1"; cur="$2"; out="$3"
+            if [ -f "$cur" ]; then
+              if [ -f "$prev" ]; then
+                comm -13 <(LC_ALL=C sort -u "$prev") <(LC_ALL=C sort -u "$cur") > "$out"
+              else
+                LC_ALL=C sort -u "$cur" > "$out"
+              fi
+            else
+              : > "$out"
+            fi
+          }
+          diff_set results/passive_urls_previous.txt results/passive_urls_current.txt results/passive_urls_new.txt
+          diff_set results/passive_params_previous.txt results/passive_params_current.txt results/passive_params_new.txt
+          diff_set results/active_params_previous.txt results/active_params_current.txt results/active_params_new.txt
+          NEW_PASSIVE_URLS=$(awk 'END{print NR+0}' results/passive_urls_new.txt)
+          NEW_PASSIVE_PARAMS=$(awk 'END{print NR+0}' results/passive_params_new.txt)
+          NEW_ACTIVE_PARAMS=$(awk 'END{print NR+0}' results/active_params_new.txt)
+          echo "passive_urls=$NEW_PASSIVE_URLS" >> "$GITHUB_OUTPUT"
+          echo "passive_params=$NEW_PASSIVE_PARAMS" >> "$GITHUB_OUTPUT"
+          echo "active_params=$NEW_ACTIVE_PARAMS" >> "$GITHUB_OUTPUT"
+          echo "New passive URLs: $NEW_PASSIVE_URLS | New passive params: $NEW_PASSIVE_PARAMS | New active params: $NEW_ACTIVE_PARAMS"
+
+      - name: Notify Discord if new passive URLs or parameters discovered
+        if: steps.passive_diff.outputs.passive_urls != '0' || steps.passive_diff.outputs.passive_params != '0' || steps.passive_diff.outputs.active_params != '0'
+        run: |
+          URLS=$(head -n 15 results/passive_urls_new.txt | cut -c1-180)
+          PPARAMS=$(head -n 20 results/passive_params_new.txt | cut -c1-120)
+          APARAMS=$(head -n 20 results/active_params_new.txt | cut -c1-180)
+          [ "$URLS" = "" ] || URLS=$'\n**New passive URLs (query values stripped):**\n'"$URLS"
+          [ "$PPARAMS" = "" ] || PPARAMS=$'\n**New query parameter names seen in archived URLs:**\n'"$PPARAMS"
+          [ "$APARAMS" = "" ] || APARAMS=$'\n**Candidate parameters from arjun (small wordlist, verify manually):**\n'"$APARAMS"
+          CONTENT=$(printf "**Passive URL / parameter discovery (Citymesh)**%s%s%s" "$URLS" "$PPARAMS" "$APARAMS" | head -c 1900)
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
       - name: Draft Intigriti report for top finding
         id: draft_report
         env:
@@ -2537,6 +2601,9 @@ jobs:
           union_baseline("bypass_previous.txt", "bypass_current.txt", "bypass_new.txt")
           union_baseline("js_secrets_previous.txt", "js_secrets_current.txt", "js_secrets_new.txt")
           union_baseline("js_sourcemaps_previous.txt", "js_sourcemaps_current.txt", "js_sourcemaps_new.txt")
+          union_baseline("passive_urls_previous.txt", "passive_urls_current.txt", "passive_urls_new.txt")
+          union_baseline("passive_params_previous.txt", "passive_params_current.txt", "passive_params_new.txt")
+          union_baseline("active_params_previous.txt", "active_params_current.txt", "active_params_new.txt")
 
           # JS bundle hashes are a URL -> last-seen hash map. Keep hashes for URLs
           # not crawled in this batch so drift is measured against the real last
@@ -2562,6 +2629,8 @@ jobs:
               "nuclei_previous.txt", "ffuf_previous.txt", "bypass_previous.txt",
               "js_secrets_previous.txt", "js_hashes_previous.txt",
               "js_sourcemaps_previous.txt", "ffuf_suspects_previous.txt",
+              "passive_urls_previous.txt", "passive_params_previous.txt",
+              "active_params_previous.txt",
           ):
               (R / name).touch(exist_ok=True)
 
@@ -2574,7 +2643,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/fuzz_log.json
+          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json
           git diff --cached --quiet || git commit -m "Update baselines [skip ci]"
           # Other workflows (Red Bull, BBOT) also push to main on their own
           # schedules. Run #67 died here with "! [rejected] main -> main
@@ -2616,6 +2685,14 @@ jobs:
           NEW_SUSPECTS=$(wc -l < results/ffuf_suspects_new.txt 2>/dev/null | tr -d ' ')
           NEW_SUSPECTS=${NEW_SUSPECTS:-0}
           FULL_HEADERS_LINES=$(wc -l < results/findings_with_headers_full.txt 2>/dev/null | tr -d ' ' || echo 0)
+          PASSIVE_URLS_NEW=$(wc -l < results/passive_urls_new.txt 2>/dev/null | tr -d ' ')
+          PASSIVE_URLS_NEW=${PASSIVE_URLS_NEW:-0}
+          PASSIVE_PARAMS_NEW=$(wc -l < results/passive_params_new.txt 2>/dev/null | tr -d ' ')
+          PASSIVE_PARAMS_NEW=${PASSIVE_PARAMS_NEW:-0}
+          ACTIVE_PARAMS_NEW=$(wc -l < results/active_params_new.txt 2>/dev/null | tr -d ' ')
+          ACTIVE_PARAMS_NEW=${ACTIVE_PARAMS_NEW:-0}
+          PASSIVE_URLS_TOTAL=$(wc -l < results/passive_urls_current.txt 2>/dev/null | tr -d ' ')
+          PASSIVE_URLS_TOTAL=${PASSIVE_URLS_TOTAL:-0}
           PRIORITIZED="${{ steps.prioritize.outputs.prioritized }}"
 
           {
@@ -2637,9 +2714,12 @@ jobs:
             echo "| JS bundles changed | — | $CHANGED_BUNDLES |"
             echo "| ffuf soft-404 suspect hosts | — | $NEW_SUSPECTS |"
             echo "| JS secret hits suppressed (placeholder / no key body / JS identifier) | $REJECTED_SECRETS | — |"
+            echo "| Passive URLs (high-signal, query values stripped) | $PASSIVE_URLS_TOTAL | $PASSIVE_URLS_NEW |"
+            echo "| Passive query parameter names | — | $PASSIVE_PARAMS_NEW |"
+            echo "| Active candidate params (arjun) | — | $ACTIVE_PARAMS_NEW |"
             echo "| Full-backlog header lines (weekly / manual test) | $FULL_HEADERS_LINES | — |"
             echo ""
-            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ]; then
+            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ] && [ "$PASSIVE_URLS_NEW" = "0" ] && [ "$PASSIVE_PARAMS_NEW" = "0" ] && [ "$ACTIVE_PARAMS_NEW" = "0" ]; then
               echo "No new findings this run — baseline unchanged."
             else
               echo "New findings this run — check Discord for details, or the \`results/\` artifacts below."
