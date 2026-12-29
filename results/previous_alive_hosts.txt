@@ -11,6 +11,7 @@ https://185.29.108.108.bv.edpnet.nl
 https://185.29.108.150.bv.edpnet.nl
 https://185.29.110.94.bv.edpnet.nl
 https://212.71.6.106.fixedpower.by.edpnet.be
+https://212.71.6.35.fixedpower.by.edpnet.be
 https://222.citymesh.guide
 https://2227.citymesh.guide
 https://227.citymesh.guide
@@ -137,6 +138,7 @@ https://linemon.citymesh.com
 https://linetest.edpnet.be
 https://link.citymesh.com
 https://livecam.edpnet.be
+https://livechat.citymesh.com
 https://livechat.edpnet.net
 https://loginucaas.citymeshconnect.com
 https://logout.citymesh.com
@@ -407,6 +409,7 @@ https://stagingrecord.citymesh.net
 https://stagingrecordauth.citymesh.net
 https://stagingsoft.citymesh.net
 https://static.ncentric.cloud
+https://status.citymesh.com
 https://status.edpnet.net
 https://stop.citymesh.com
 https://stop.edpnet.net
