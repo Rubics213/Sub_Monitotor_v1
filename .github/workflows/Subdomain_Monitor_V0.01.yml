@@ -2339,6 +2339,35 @@ jobs:
           PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
           curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 
+      - name: Host drift fingerprinting (title/tech/headers/body/cert)
+        run: |
+          python3 scripts/host_drift.py \
+            --alive results/current_alive_hosts.txt \
+            --previous results/host_drift_previous.txt \
+            --out-current results/host_drift_current.txt \
+            --out-changes results/host_drift_changes.txt \
+            --targets targets.txt \
+            --excluded excluded.txt \
+            --max-hosts 600 \
+            --concurrency 6 \
+            --rate-limit 8 \
+            --timeout 7
+
+      - name: Summarize host drift changes
+        id: host_drift
+        run: |
+          CHANGED=$(awk 'END{print NR+0}' results/host_drift_changes.txt)
+          echo "host_drift=$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "Host fingerprint changes: $CHANGED"
+
+      - name: Notify Discord if host fingerprints drifted
+        if: steps.host_drift.outputs.host_drift != '0'
+        run: |
+          CHANGES=$(head -n 15 results/host_drift_changes.txt | cut -c1-240 | head -c 1700)
+          CONTENT=$(printf "**Host drift fingerprint changes (Citymesh) — review, not necessarily a vulnerability:**\n\`\`\`\n%s\n\`\`\`" "$CHANGES")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
       - name: Draft Intigriti report for top finding
         id: draft_report
         env:
@@ -2714,6 +2743,22 @@ jobs:
           union_baseline("passive_params_previous.txt", "passive_params_current.txt", "passive_params_new.txt")
           union_baseline("active_params_previous.txt", "active_params_current.txt", "active_params_new.txt")
 
+          # Host drift fingerprints are a host -> last-seen fingerprint map. Keep
+          # hosts not fingerprinted this run (temporary errors/rotation) so drift
+          # is measured against the last real observation.
+          drift_prev = R / "host_drift_previous.txt"
+          drift_cur = R / "host_drift_current.txt"
+          if (R / "host_drift_changes.txt").exists() and drift_cur.exists():
+              mapping = {}
+              for p in (drift_prev, drift_cur):
+                  if p.exists():
+                      for l in p.read_text(errors="ignore").splitlines():
+                          if "|" in l:
+                              mapping[l.split("|", 1)[0].strip().lower()] = l.strip()
+              write_sorted(drift_prev, mapping.values())
+          else:
+              drift_prev.touch(exist_ok=True)
+
           # JS bundle hashes are a URL -> last-seen hash map. Keep hashes for URLs
           # not crawled in this batch so drift is measured against the real last
           # seen bundle rather than losing history every rotation.
@@ -2739,7 +2784,7 @@ jobs:
               "js_secrets_previous.txt", "js_hashes_previous.txt",
               "js_sourcemaps_previous.txt", "ffuf_suspects_previous.txt",
               "js_endpoints_previous.txt", "js_routes_previous.txt",
-              "takeover_previous.txt",
+              "takeover_previous.txt", "host_drift_previous.txt",
               "passive_urls_previous.txt", "passive_params_previous.txt",
               "active_params_previous.txt",
           ):
@@ -2766,7 +2811,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/js_endpoints_previous.txt results/js_routes_previous.txt results/takeover_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json monitor/asset_state.json
+          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/js_endpoints_previous.txt results/js_routes_previous.txt results/takeover_previous.txt results/host_drift_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json monitor/asset_state.json
           git diff --cached --quiet || git commit -m "Update baselines [skip ci]"
           # Other workflows (Red Bull, BBOT) also push to main on their own
           # schedules. Run #67 died here with "! [rejected] main -> main
@@ -2833,6 +2878,10 @@ jobs:
           STATE_NEWLY_LIVE=$(jq -r '.newly_live // 0' results/state_summary.json 2>/dev/null || echo 0)
           STATE_REVIVED=$(jq -r '.revived_hosts // 0' results/state_summary.json 2>/dev/null || echo 0)
           STATE_NEWLY_STALE=$(jq -r '.newly_stale // 0' results/state_summary.json 2>/dev/null || echo 0)
+          HOST_DRIFT_NEW=$(wc -l < results/host_drift_changes.txt 2>/dev/null | tr -d ' ')
+          HOST_DRIFT_NEW=${HOST_DRIFT_NEW:-0}
+          HOST_DRIFT_TRACKED=$(wc -l < results/host_drift_current.txt 2>/dev/null | tr -d ' ')
+          HOST_DRIFT_TRACKED=${HOST_DRIFT_TRACKED:-0}
           PRIORITIZED="${{ steps.prioritize.outputs.prioritized }}"
 
           {
@@ -2860,11 +2909,12 @@ jobs:
             echo "| Passive URLs (high-signal, query values stripped) | $PASSIVE_URLS_TOTAL | $PASSIVE_URLS_NEW |"
             echo "| Passive query parameter names | — | $PASSIVE_PARAMS_NEW |"
             echo "| Active candidate params (arjun) | — | $ACTIVE_PARAMS_NEW |"
+            echo "| Host drift changes (title/tech/headers/body/cert) | $HOST_DRIFT_TRACKED fingerprinted | $HOST_DRIFT_NEW |"
             echo "| Asset state: tracked hosts (live / stale) | $STATE_TRACKED ($STATE_LIVE / $STATE_STALE) | — |"
             echo "| Host lifecycle transitions | — | new $STATE_NEW / newly-live $STATE_NEWLY_LIVE / revived $STATE_REVIVED / newly-stale $STATE_NEWLY_STALE |"
             echo "| Full-backlog header lines (weekly / manual test) | $FULL_HEADERS_LINES | — |"
             echo ""
-            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ] && [ "$PASSIVE_URLS_NEW" = "0" ] && [ "$PASSIVE_PARAMS_NEW" = "0" ] && [ "$ACTIVE_PARAMS_NEW" = "0" ] && [ "$JS_ENDPOINTS_NEW" = "0" ] && [ "$JS_ROUTES_NEW" = "0" ] && [ "$TAKEOVER_NEW" = "0" ]; then
+            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ] && [ "$PASSIVE_URLS_NEW" = "0" ] && [ "$PASSIVE_PARAMS_NEW" = "0" ] && [ "$ACTIVE_PARAMS_NEW" = "0" ] && [ "$JS_ENDPOINTS_NEW" = "0" ] && [ "$JS_ROUTES_NEW" = "0" ] && [ "$TAKEOVER_NEW" = "0" ] && [ "$HOST_DRIFT_NEW" = "0" ]; then
               echo "No new findings this run — baseline unchanged."
             else
               echo "New findings this run — check Discord for details, or the \`results/\` artifacts below."
