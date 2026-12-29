@@ -176,6 +176,7 @@ def main(argv=None) -> int:
     ap.add_argument("--excluded", default="excluded.txt")
     ap.add_argument("--out-confirmed", default="results/js_routes_current.txt")
     ap.add_argument("--out-all", default="results/js_routes_probed_all.txt")
+    ap.add_argument("--pending", default="results/js_endpoints_pending.txt")
     ap.add_argument("--max-probes", type=int, default=80)
     ap.add_argument("--delay", type=float, default=0.2)
     ap.add_argument("--timeout", type=float, default=8.0)
@@ -193,21 +194,33 @@ def main(argv=None) -> int:
 
     os.makedirs(os.path.dirname(args.out_confirmed) or ".", exist_ok=True)
     os.makedirs(os.path.dirname(args.out_all) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(args.pending) or ".", exist_ok=True)
 
+    # Pending first (oldest unprobed endpoints) then this run's new endpoints.
+    raw_lines = load_lines(args.pending) + load_lines(args.endpoints)
     urls: list[str] = []
-    seen = set()
-    for line in load_lines(args.endpoints):
+    url_to_raw: dict[str, str] = {}
+    for line in raw_lines:
         if "|" not in line:
             continue
         js_url, endpoint = line.split("|", 1)
         url = resolve_probe_url(js_url, endpoint, suffixes, excluded)
-        if url and url not in seen:
-            seen.add(url)
+        if url and url not in url_to_raw:
+            url_to_raw[url] = line.strip()
             urls.append(url)
-    urls = sorted(urls)
     if len(urls) > args.max_probes:
-        print(f"probe_js_routes: {len(urls)} candidate URLs, cap {args.max_probes}")
-        urls = urls[:args.max_probes]
+        print(
+            f"probe_js_routes: {len(urls)} candidate/probed URL(s) "
+            f"(including pending), cap {args.max_probes}"
+        )
+        chosen_urls = urls[:args.max_probes]
+        remaining_urls = urls[args.max_probes:]
+    else:
+        chosen_urls = urls
+        remaining_urls = []
+    with open(args.pending, "w", encoding="utf-8") as fh:
+        fh.write("".join(url_to_raw[u] + "\n" for u in sorted(remaining_urls)))
+    urls = chosen_urls
 
     headers = {
         "User-Agent": os.environ.get("INTIGRITI_UA", "Intigriti-VDP-SubdomainMonitor/1.0"),

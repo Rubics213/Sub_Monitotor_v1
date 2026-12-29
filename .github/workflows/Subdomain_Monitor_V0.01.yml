@@ -2182,6 +2182,7 @@ jobs:
             --excluded excluded.txt \
             --out-confirmed results/js_routes_current.txt \
             --out-all results/js_routes_probed_all.txt \
+            --pending results/js_endpoints_pending.txt \
             --max-probes 80 \
             --delay 0.2 \
             --timeout 8
@@ -2736,7 +2737,13 @@ jobs:
           union_baseline("bypass_previous.txt", "bypass_current.txt", "bypass_new.txt")
           union_baseline("js_secrets_previous.txt", "js_secrets_current.txt", "js_secrets_new.txt")
           union_baseline("js_sourcemaps_previous.txt", "js_sourcemaps_current.txt", "js_sourcemaps_new.txt")
-          union_baseline("js_endpoints_previous.txt", "js_endpoints_current.txt", "js_endpoints_new.txt")
+          # Endpoints only enter the cumulative baseline once the probe step
+          # completed and wrote its pending queue, so a probe crash/cap cannot
+          # silently swallow unprobed endpoints.
+          if (R / "js_routes_current.txt").exists() and (R / "js_routes_probed_all.txt").exists() and (R / "js_endpoints_pending.txt").exists():
+              union_baseline("js_endpoints_previous.txt", "js_endpoints_current.txt", "js_endpoints_new.txt")
+          else:
+              (R / "js_endpoints_previous.txt").touch(exist_ok=True)
           union_baseline("js_routes_previous.txt", "js_routes_current.txt", "js_routes_new.txt")
           union_baseline("takeover_previous.txt", "takeover_current.txt", "takeover_new.txt")
           union_baseline("passive_urls_previous.txt", "passive_urls_current.txt", "passive_urls_new.txt")
@@ -2783,7 +2790,7 @@ jobs:
               "nuclei_previous.txt", "ffuf_previous.txt", "bypass_previous.txt",
               "js_secrets_previous.txt", "js_hashes_previous.txt",
               "js_sourcemaps_previous.txt", "ffuf_suspects_previous.txt",
-              "js_endpoints_previous.txt", "js_routes_previous.txt",
+              "js_endpoints_previous.txt", "js_routes_previous.txt", "js_endpoints_pending.txt",
               "takeover_previous.txt", "host_drift_previous.txt",
               "passive_urls_previous.txt", "passive_params_previous.txt",
               "active_params_previous.txt",
@@ -2811,7 +2818,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/js_endpoints_previous.txt results/js_routes_previous.txt results/takeover_previous.txt results/host_drift_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json monitor/asset_state.json
+          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/js_endpoints_previous.txt results/js_routes_previous.txt results/js_endpoints_pending.txt results/takeover_previous.txt results/host_drift_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json monitor/asset_state.json
           git diff --cached --quiet || git commit -m "Update baselines [skip ci]"
           # Other workflows (Red Bull, BBOT) also push to main on their own
           # schedules. Run #67 died here with "! [rejected] main -> main
