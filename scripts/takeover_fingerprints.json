@@ -1,0 +1,167 @@
+[
+  {
+    "service": "GitHub Pages",
+    "cname_suffixes": ["github.io"],
+    "fingerprints": [
+      "there isn't a github pages site here",
+      "for root urls (like http://example.com/) you must provide an index.html file"
+    ]
+  },
+  {
+    "service": "Heroku",
+    "cname_suffixes": ["herokuapp.com", "herokudns.com", "herokussl.com"],
+    "fingerprints": [
+      "no such app",
+      "there's nothing here, yet"
+    ]
+  },
+  {
+    "service": "Amazon S3",
+    "cname_suffixes": ["amazonaws.com"],
+    "fingerprints": [
+      "nosuchbucket",
+      "the specified bucket does not exist",
+      "bucketnotfound"
+    ]
+  },
+  {
+    "service": "CloudFront",
+    "cname_suffixes": ["cloudfront.net"],
+    "fingerprints": [
+      "error: the request could not be satisfied",
+      "the request could not be satisfied"
+    ]
+  },
+  {
+    "service": "Azure Web Apps",
+    "cname_suffixes": ["azurewebsites.net", "cloudapp.azure.com", "cloudapp.net"],
+    "fingerprints": [
+      "error 404 - web app not found",
+      "the resource you are looking for has been removed",
+      "the web app you have attempted to reach is currently stopped"
+    ]
+  },
+  {
+    "service": "Azure Traffic Manager",
+    "cname_suffixes": ["trafficmanager.net"],
+    "fingerprints": [
+      "azure traffic manager",
+      "there is no endpoint"
+    ]
+  },
+  {
+    "service": "Fastly",
+    "cname_suffixes": ["fastly.net"],
+    "fingerprints": [
+      "fastly error: unknown domain"
+    ]
+  },
+  {
+    "service": "Netlify",
+    "cname_suffixes": ["netlify.app", "netlify.com", "netlifyglobalcdn.com"],
+    "fingerprints": [
+      "not found - request id",
+      "page not found"
+    ]
+  },
+  {
+    "service": "Vercel",
+    "cname_suffixes": ["vercel-dns.com", "vercel.app", "now.sh"],
+    "fingerprints": [
+      "deployment_not_found",
+      "could not find the requested resource",
+      "404: not_found"
+    ]
+  },
+  {
+    "service": "WordPress.com",
+    "cname_suffixes": ["wordpress.com"],
+    "fingerprints": [
+      "do you want to register",
+      "this site is not available"
+    ]
+  },
+  {
+    "service": "Zendesk",
+    "cname_suffixes": ["zendesk.com"],
+    "fingerprints": [
+      "help center closed",
+      "this help center is no longer available"
+    ]
+  },
+  {
+    "service": "Shopify",
+    "cname_suffixes": ["myshopify.com"],
+    "fingerprints": [
+      "sorry, this shop is currently unavailable",
+      "this shop is unavailable"
+    ]
+  },
+  {
+    "service": "Tumblr",
+    "cname_suffixes": ["tumblr.com"],
+    "fingerprints": [
+      "there's nothing here",
+      "whatever you were looking for doesn't live here anymore"
+    ]
+  },
+  {
+    "service": "Ghost",
+    "cname_suffixes": ["ghost.io"],
+    "fingerprints": [
+      "domain does not exist",
+      "site not found"
+    ]
+  },
+  {
+    "service": "Pantheon",
+    "cname_suffixes": ["pantheonsite.io"],
+    "fingerprints": [
+      "the gods are wise"
+    ]
+  },
+  {
+    "service": "ReadMe",
+    "cname_suffixes": ["readme.io"],
+    "fingerprints": [
+      "we couldn't find the page you're looking for"
+    ]
+  },
+  {
+    "service": "Surge.sh",
+    "cname_suffixes": ["surge.sh"],
+    "fingerprints": [
+      "project not found"
+    ]
+  },
+  {
+    "service": "Bitbucket Pages",
+    "cname_suffixes": ["bitbucket.io"],
+    "fingerprints": [
+      "repository not found"
+    ]
+  },
+  {
+    "service": "Read the Docs",
+    "cname_suffixes": ["readthedocs.io"],
+    "fingerprints": [
+      "the requested url was not found on the server"
+    ]
+  },
+  {
+    "service": "Fly.io",
+    "cname_suffixes": ["fly.dev"],
+    "fingerprints": [
+      "this app is not running",
+      "could not find app"
+    ]
+  },
+  {
+    "service": "Render",
+    "cname_suffixes": ["onrender.com"],
+    "fingerprints": [
+      "service not found",
+      "application not found"
+    ]
+  }
+]

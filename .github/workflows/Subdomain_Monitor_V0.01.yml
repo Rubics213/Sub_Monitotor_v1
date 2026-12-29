@@ -260,11 +260,12 @@ jobs:
           go install -v github.com/lc/gau/v2/cmd/gau@v2.2.4
           echo "$HOME/go/bin" >> $GITHUB_PATH
 
-      - name: Install arjun for parameter discovery
+      - name: Install Python recon tools (arjun, dnspython)
         run: |
-          python3 -m venv /tmp/arjun-venv
-          /tmp/arjun-venv/bin/pip install --disable-pip-version-check --quiet arjun==2.2.7
-          /tmp/arjun-venv/bin/arjun --help >/dev/null
+          python3 -m venv /tmp/recon-venv
+          /tmp/recon-venv/bin/pip install --disable-pip-version-check --quiet arjun==2.2.7 "dnspython>=2.6,<3"
+          /tmp/recon-venv/bin/arjun --help >/dev/null
+          /tmp/recon-venv/bin/python -c "import dns.resolver; print('dnspython ok')"
 
       - name: Download wordlist for directory bruteforce
         run: |
@@ -481,6 +482,43 @@ jobs:
         run: |
           NEW_SUBS=$(cat results/new_detail.txt)
           CONTENT=$(printf "**New live subdomains found for Citymesh:**\n\`\`\`\n%s\n\`\`\`" "$NEW_SUBS")
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: CNAME takeover monitor
+        run: |
+          /tmp/recon-venv/bin/python scripts/takeover_monitor.py \
+            --input results/current.txt \
+            --targets targets.txt \
+            --excluded excluded.txt \
+            --out results/takeover_current.txt \
+            --out-candidates results/takeover_candidates.txt \
+            --concurrency 10 \
+            --timeout 7
+
+      - name: Diff takeover findings against previous run
+        id: takeover_diff
+        run: |
+          if [ -f results/takeover_current.txt ]; then
+            if [ -f results/takeover_previous.txt ]; then
+              comm -13 <(LC_ALL=C sort -u results/takeover_previous.txt) \
+                       <(LC_ALL=C sort -u results/takeover_current.txt) \
+                > results/takeover_new.txt
+            else
+              LC_ALL=C sort -u results/takeover_current.txt > results/takeover_new.txt
+            fi
+          else
+            : > results/takeover_new.txt
+          fi
+          NEW_TAKEOVER=$(awk 'END{print NR+0}' results/takeover_new.txt)
+          echo "takeover_new=$NEW_TAKEOVER" >> "$GITHUB_OUTPUT"
+          echo "New takeover findings: $NEW_TAKEOVER"
+
+      - name: Notify Discord if new takeover findings
+        if: steps.takeover_diff.outputs.takeover_new != '0'
+        run: |
+          FINDINGS=$(head -n 20 results/takeover_new.txt | cut -c1-220 | head -c 1600)
+          CONTENT=$(printf "**CNAME takeover findings (Citymesh) — do NOT claim/register the resource; validate and report privately to the program:**\n\`\`\`\n%s\n\`\`\`" "$FINDINGS")
           PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
           curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 
@@ -2046,8 +2084,17 @@ jobs:
                   continue
               for m in ENDPOINT_RE.findall(text):
                   e = m[0] if isinstance(m, tuple) else m
-                  if e.startswith("/") and not ENDPOINT_JUNK.match(e) and "/" in e[1:]:
-                      endpoints.add(f"{u}|{e}")
+                  if not e.startswith("/") or ENDPOINT_JUNK.match(e) or "/" not in e[1:]:
+                      continue
+                  if any(ch in e for ch in "{}<>\"'`$\\"):
+                      continue
+                  # Normalize query strings to sorted parameter names so
+                  # changing values do not churn the endpoint baseline.
+                  base, sep, query = e.partition("?")
+                  if sep:
+                      keys = sorted({kv.split("=", 1)[0] for kv in query.split("&") if kv.split("=", 1)[0]})
+                      e = base + ("?" + "&".join(keys) if keys else "")
+                  endpoints.add(f"{u}|{e}")
           with open("results/js_endpoints_current.txt", "w") as out:
               for line in sorted(endpoints):
                   out.write(line + "\n")
@@ -2108,6 +2155,54 @@ jobs:
               out.write("\n".join(sorted(set(changed))) + ("\n" if changed else ""))
           print(f"[17c] JS bundles with changed content since last run: {len(set(changed))}")
           PYEOF
+
+      - name: Diff JS endpoints against previous run
+        id: js_endpoints_diff
+        run: |
+          if [ -f results/js_endpoints_current.txt ]; then
+            if [ -f results/js_endpoints_previous.txt ]; then
+              comm -13 <(LC_ALL=C sort -u results/js_endpoints_previous.txt) \
+                       <(LC_ALL=C sort -u results/js_endpoints_current.txt) \
+                > results/js_endpoints_new.txt
+            else
+              LC_ALL=C sort -u results/js_endpoints_current.txt > results/js_endpoints_new.txt
+            fi
+          else
+            : > results/js_endpoints_new.txt
+          fi
+          NEW_JS_ENDPOINTS=$(awk 'END{print NR+0}' results/js_endpoints_new.txt)
+          echo "js_endpoints_new=$NEW_JS_ENDPOINTS" >> "$GITHUB_OUTPUT"
+          echo "New JS-mined endpoints: $NEW_JS_ENDPOINTS"
+
+      - name: Probe newly discovered JS endpoints for live API routes
+        run: |
+          python3 scripts/probe_js_routes.py \
+            --endpoints results/js_endpoints_new.txt \
+            --targets targets.txt \
+            --excluded excluded.txt \
+            --out-confirmed results/js_routes_current.txt \
+            --out-all results/js_routes_probed_all.txt \
+            --max-probes 80 \
+            --delay 0.2 \
+            --timeout 8
+
+      - name: Diff probed JS routes against previous run
+        id: js_routes_diff
+        run: |
+          if [ -f results/js_routes_current.txt ]; then
+            if [ -f results/js_routes_previous.txt ]; then
+              comm -13 <(LC_ALL=C sort -u results/js_routes_previous.txt) \
+                       <(LC_ALL=C sort -u results/js_routes_current.txt) \
+                > results/js_routes_new.txt
+            else
+              LC_ALL=C sort -u results/js_routes_current.txt > results/js_routes_new.txt
+            fi
+          else
+            : > results/js_routes_new.txt
+          fi
+          NEW_JS_ROUTES=$(awk 'END{print NR+0}' results/js_routes_new.txt)
+          echo "js_routes_new=$NEW_JS_ROUTES" >> "$GITHUB_OUTPUT"
+          echo "New live/candidate JS API routes: $NEW_JS_ROUTES"
 
       - name: Diff JS source maps + bundle drift against previous run
         id: js_deep_diff
@@ -2187,7 +2282,7 @@ jobs:
             --priority-file results/new_hosts.txt \
             --priority-file results/ffuf_targets.txt \
             --gau-bin gau \
-            --arjun-bin /tmp/arjun-venv/bin/arjun \
+            --arjun-bin /tmp/recon-venv/bin/arjun \
             --max-hosts 50 \
             --max-arjun-hosts 3 \
             --rate-limit 5 \
@@ -2230,6 +2325,17 @@ jobs:
           [ "$PPARAMS" = "" ] || PPARAMS=$'\n**New query parameter names seen in archived URLs:**\n'"$PPARAMS"
           [ "$APARAMS" = "" ] || APARAMS=$'\n**Candidate parameters from arjun (small wordlist, verify manually):**\n'"$APARAMS"
           CONTENT=$(printf "**Passive URL / parameter discovery (Citymesh)**%s%s%s" "$URLS" "$PPARAMS" "$APARAMS" | head -c 1900)
+          PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
+          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
+      - name: Notify Discord if new JS endpoints or live API routes discovered
+        if: steps.js_endpoints_diff.outputs.js_endpoints_new != '0' || steps.js_routes_diff.outputs.js_routes_new != '0'
+        run: |
+          ENDPOINTS=$(head -n 15 results/js_endpoints_new.txt | cut -c1-180)
+          ROUTES=$(head -n 20 results/js_routes_new.txt | cut -c1-180)
+          [ "$ENDPOINTS" = "" ] || ENDPOINTS=$'\n**New JS-mined endpoints (bundle|path):**\n'"$ENDPOINTS"
+          [ "$ROUTES" = "" ] || ROUTES=$'\n**New live/candidate API routes:**\n'"$ROUTES"
+          CONTENT=$(printf "**JS endpoint diff + API route probes (Citymesh)**%s%s" "$ENDPOINTS" "$ROUTES" | head -c 1900)
           PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
           curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
 
@@ -2601,6 +2707,9 @@ jobs:
           union_baseline("bypass_previous.txt", "bypass_current.txt", "bypass_new.txt")
           union_baseline("js_secrets_previous.txt", "js_secrets_current.txt", "js_secrets_new.txt")
           union_baseline("js_sourcemaps_previous.txt", "js_sourcemaps_current.txt", "js_sourcemaps_new.txt")
+          union_baseline("js_endpoints_previous.txt", "js_endpoints_current.txt", "js_endpoints_new.txt")
+          union_baseline("js_routes_previous.txt", "js_routes_current.txt", "js_routes_new.txt")
+          union_baseline("takeover_previous.txt", "takeover_current.txt", "takeover_new.txt")
           union_baseline("passive_urls_previous.txt", "passive_urls_current.txt", "passive_urls_new.txt")
           union_baseline("passive_params_previous.txt", "passive_params_current.txt", "passive_params_new.txt")
           union_baseline("active_params_previous.txt", "active_params_current.txt", "active_params_new.txt")
@@ -2629,6 +2738,8 @@ jobs:
               "nuclei_previous.txt", "ffuf_previous.txt", "bypass_previous.txt",
               "js_secrets_previous.txt", "js_hashes_previous.txt",
               "js_sourcemaps_previous.txt", "ffuf_suspects_previous.txt",
+              "js_endpoints_previous.txt", "js_routes_previous.txt",
+              "takeover_previous.txt",
               "passive_urls_previous.txt", "passive_params_previous.txt",
               "active_params_previous.txt",
           ):
@@ -2643,7 +2754,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json
+          git add results/previous.txt results/previous_alive.txt results/previous_alive_hosts.txt results/nuclei_previous.txt results/ffuf_previous.txt results/ffuf_suspects_previous.txt results/bypass_previous.txt results/js_secrets_previous.txt results/js_hashes_previous.txt results/js_sourcemaps_previous.txt results/js_endpoints_previous.txt results/js_routes_previous.txt results/takeover_previous.txt results/passive_urls_previous.txt results/passive_params_previous.txt results/active_params_previous.txt results/fuzz_log.json
           git diff --cached --quiet || git commit -m "Update baselines [skip ci]"
           # Other workflows (Red Bull, BBOT) also push to main on their own
           # schedules. Run #67 died here with "! [rejected] main -> main
@@ -2693,6 +2804,16 @@ jobs:
           ACTIVE_PARAMS_NEW=${ACTIVE_PARAMS_NEW:-0}
           PASSIVE_URLS_TOTAL=$(wc -l < results/passive_urls_current.txt 2>/dev/null | tr -d ' ')
           PASSIVE_URLS_TOTAL=${PASSIVE_URLS_TOTAL:-0}
+          JS_ENDPOINTS_TOTAL=$(wc -l < results/js_endpoints_current.txt 2>/dev/null | tr -d ' ')
+          JS_ENDPOINTS_TOTAL=${JS_ENDPOINTS_TOTAL:-0}
+          JS_ENDPOINTS_NEW=$(wc -l < results/js_endpoints_new.txt 2>/dev/null | tr -d ' ')
+          JS_ENDPOINTS_NEW=${JS_ENDPOINTS_NEW:-0}
+          JS_ROUTES_NEW=$(wc -l < results/js_routes_new.txt 2>/dev/null | tr -d ' ')
+          JS_ROUTES_NEW=${JS_ROUTES_NEW:-0}
+          TAKEOVER_TOTAL=$(wc -l < results/takeover_current.txt 2>/dev/null | tr -d ' ')
+          TAKEOVER_TOTAL=${TAKEOVER_TOTAL:-0}
+          TAKEOVER_NEW=$(wc -l < results/takeover_new.txt 2>/dev/null | tr -d ' ')
+          TAKEOVER_NEW=${TAKEOVER_NEW:-0}
           PRIORITIZED="${{ steps.prioritize.outputs.prioritized }}"
 
           {
@@ -2704,6 +2825,7 @@ jobs:
             echo "|---|---|---|"
             echo "| Subdomains found | $TOTAL_SUBS | — |"
             echo "| Live hosts | $ALIVE_SUBS | $NEW_SUBS |"
+            echo "| CNAME takeover findings | $TAKEOVER_TOTAL | $TAKEOVER_NEW |"
             echo "| Nuclei findings | $TOTAL_NUCLEI | $NEW_NUCLEI |"
             echo "| Hosts fuzzed ($FUZZED_HOSTS/$ALIVE_SUBS, AI-prioritized: $PRIORITIZED) | — | — |"
             echo "| Directory paths | $TOTAL_PATHS | $NEW_PATHS |"
@@ -2712,6 +2834,8 @@ jobs:
             echo "| Possible JS secrets | $TOTAL_SECRETS | $NEW_SECRETS |"
             echo "| JS source maps exposed | — | $NEW_MAPS |"
             echo "| JS bundles changed | — | $CHANGED_BUNDLES |"
+            echo "| JS-mined endpoints | $JS_ENDPOINTS_TOTAL | $JS_ENDPOINTS_NEW |"
+            echo "| JS API routes confirmed live/candidate | — | $JS_ROUTES_NEW |"
             echo "| ffuf soft-404 suspect hosts | — | $NEW_SUSPECTS |"
             echo "| JS secret hits suppressed (placeholder / no key body / JS identifier) | $REJECTED_SECRETS | — |"
             echo "| Passive URLs (high-signal, query values stripped) | $PASSIVE_URLS_TOTAL | $PASSIVE_URLS_NEW |"
@@ -2719,7 +2843,7 @@ jobs:
             echo "| Active candidate params (arjun) | — | $ACTIVE_PARAMS_NEW |"
             echo "| Full-backlog header lines (weekly / manual test) | $FULL_HEADERS_LINES | — |"
             echo ""
-            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ] && [ "$PASSIVE_URLS_NEW" = "0" ] && [ "$PASSIVE_PARAMS_NEW" = "0" ] && [ "$ACTIVE_PARAMS_NEW" = "0" ]; then
+            if [ "$NEW_SUBS" = "0" ] && [ "$NEW_NUCLEI" = "0" ] && [ "$NEW_PATHS" = "0" ] && [ "$NEW_BYPASSES" = "0" ] && [ "$NEW_SECRETS" = "0" ] && [ "$NEW_MAPS" = "0" ] && [ "$CHANGED_BUNDLES" = "0" ] && [ "$NEW_SUSPECTS" = "0" ] && [ "$PASSIVE_URLS_NEW" = "0" ] && [ "$PASSIVE_PARAMS_NEW" = "0" ] && [ "$ACTIVE_PARAMS_NEW" = "0" ] && [ "$JS_ENDPOINTS_NEW" = "0" ] && [ "$JS_ROUTES_NEW" = "0" ] && [ "$TAKEOVER_NEW" = "0" ]; then
               echo "No new findings this run — baseline unchanged."
             else
               echo "New findings this run — check Discord for details, or the \`results/\` artifacts below."
