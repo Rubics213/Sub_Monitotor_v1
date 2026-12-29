@@ -5,6 +5,7 @@ http://development.citymesh.com
 http://issues.edpnet.nl
 http://stagingsoft.citymesh.net
 http://storing.edpnet.nl
+http://webmail.edpnet.com
 https://0g.citymesh.com
 https://185.29.108.108.bv.edpnet.nl
 https://185.29.108.150.bv.edpnet.nl
@@ -17,6 +18,7 @@ https://2275.citymesh.guide
 https://5gjump.citymesh.com
 https://5gsense.citymesh.com
 https://aalst.citymesh.com
+https://about.edpnet.com
 https://acp.citymesh.guide
 https://adslsanslignetelephonique.edpnet.be
 https://adslwithouttelephoneline.edpnet.be
@@ -82,6 +84,7 @@ https://engiem2m.com
 https://es.citymesh.guide
 https://expohasselt.citymesh.com
 https://extra.citymesh.com
+https://extra.edpnet.com
 https://extra.edpnet.net
 https://extra.edpnet.nl
 https://feeds.citymesh.guide
@@ -152,6 +155,7 @@ https://lxweb1.edpnet.net
 https://mail.edpnet.be
 https://mail.edpnet.nl
 https://maintenance.citymesh.com
+https://masterrussian.edpnet.com
 https://matexpo.citymesh.com
 https://maven.citymesh.guide
 https://mediaserver-accept.safety-drones.com
@@ -160,7 +164,9 @@ https://mediaserver-test.safety-drones.com
 https://mediaserver.safety-drones.com
 https://monitoring.ncentric.cloud
 https://msg-viewer.citymesh.net
+https://my.citymesh.com
 https://my.edpnet.be
+https://my.edpnet.com
 https://my.edpnet.net
 https://my.edpnet.nl
 https://myiot.be
@@ -172,10 +178,12 @@ https://nekkerhalbrusselsnorth.citymesh.com
 https://netbird-dgo.citymesh.net
 https://netbird.citymesh.net
 https://nl.wiki.edpnet.be
+https://nl.wiki.edpnet.com
 https://nl.wiki.edpnet.nl
 https://notulen.citymesh.com
 https://olsopoeteren.edpnet.be
 https://order.citymesh.be
+https://order.citymesh.com
 https://order.edpnet.be
 https://order.edpnet.nl
 https://pbx-concordia.edpnet.net
@@ -193,6 +201,7 @@ https://prof.citymesh.guide
 https://projects.citymesh.guide
 https://ps-radiocom.be
 https://ps-radiocom.com
+https://qwww.edpnet.com
 https://recording.citymeshconnect.com
 https://recordingauth.citymeshconnect.com
 https://redirector.edpnet.net
@@ -441,6 +450,7 @@ https://wildcard.citymesh.guide
 https://wildcard.edpnet.com
 https://wintercircus.citymesh.com
 https://wr-backupa.edpnet.com
+https://ww.edpnet.com
 https://www.5gjump.citymesh.com
 https://www.biotechnology-citymesh.com
 https://www.citymesh-connect.be
@@ -453,6 +463,7 @@ https://www.citymesh.guide
 https://www.citymesh.net
 https://www.citymesh.nl
 https://www.citymeshconnect.be
+https://www.citymeshconnect.com
 https://www.connectingsenses.be
 https://www.connectingsenses.com
 https://www.edpnet.be
