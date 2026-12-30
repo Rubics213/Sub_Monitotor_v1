@@ -11,9 +11,11 @@ http://webmail.edpnet.com
 https://0g.citymesh.com
 https://185.29.108.108.bv.edpnet.nl
 https://185.29.108.150.bv.edpnet.nl
+https://185.29.109.71.bv.edpnet.nl
 https://185.29.110.94.bv.edpnet.nl
 https://212.71.6.106.fixedpower.by.edpnet.be
 https://212.71.6.35.fixedpower.by.edpnet.be
+https://212.71.6.43.fixedpower.by.edpnet.be
 https://213.219.171.37.adslpower.by.edpnet.be
 https://222.citymesh.guide
 https://2227.citymesh.guide
