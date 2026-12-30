@@ -1,7 +1,9 @@
 http://185.29.108.232.bv.edpnet.nl
 http://185.29.108.246.bv.edpnet.nl
 http://bc-backup.edpnet.com
+http://bi.engiem2m.com
 http://development.citymesh.com
+http://fleetucaas.citymeshconnect.com
 http://issues.edpnet.nl
 http://stagingsoft.citymesh.net
 http://storing.edpnet.nl
@@ -12,6 +14,7 @@ https://185.29.108.150.bv.edpnet.nl
 https://185.29.110.94.bv.edpnet.nl
 https://212.71.6.106.fixedpower.by.edpnet.be
 https://212.71.6.35.fixedpower.by.edpnet.be
+https://213.219.171.37.adslpower.by.edpnet.be
 https://222.citymesh.guide
 https://2227.citymesh.guide
 https://227.citymesh.guide
@@ -105,6 +108,7 @@ https://go.edpnet.com
 https://groups.citymesh.guide
 https://groupsi.citymesh.guide
 https://hcp.edpnet.net
+https://hcp.edpnet.nl
 https://help.citymesh.guide
 https://helpdesk.citymesh.be
 https://helpdesk.citymesh.com
