@@ -5,6 +5,8 @@ http://bi.engiem2m.com
 http://development.citymesh.com
 http://fleetucaas.citymeshconnect.com
 http://issues.edpnet.nl
+http://mail.edpnet.be
+http://mail.edpnet.nl
 http://stagingsoft.citymesh.net
 http://storing.edpnet.nl
 http://webmail.edpnet.com
@@ -12,6 +14,7 @@ https://0g.citymesh.com
 https://185.29.108.108.bv.edpnet.nl
 https://185.29.108.150.bv.edpnet.nl
 https://185.29.109.71.bv.edpnet.nl
+https://185.29.110.75.bv.edpnet.nl
 https://185.29.110.94.bv.edpnet.nl
 https://212.71.6.106.fixedpower.by.edpnet.be
 https://212.71.6.35.fixedpower.by.edpnet.be
@@ -129,6 +132,7 @@ https://ios.es.citymeshconnect.com
 https://iot.citymesh.com
 https://issues.edpnet.be
 https://issues.edpnet.net
+https://jobs.citymesh.com
 https://kinepolisbelgie.citymesh.com
 https://kinepolisnederland.citymesh.com
 https://kk.citymesh.guide
@@ -490,6 +494,7 @@ https://www.ncentric.com
 https://www.ps-radiocom.be
 https://www.safety-drones.com
 https://www.sigfox.nl
+https://www.ssl4all-219.le.ssl.lxweb1.edpnet.net
 https://www.towereye.be
 https://www.towereye.eu
 https://www.wifilab.be
