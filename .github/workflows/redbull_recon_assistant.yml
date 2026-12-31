@@ -7,7 +7,7 @@ name: Red Bull Recon Assistant (Compliant)
 #   - No automated 403-bypass probing
 #   - Max 5 req/sec -> respected trivially: this workflow makes ZERO
 #     requests to Red Bull infrastructure. All HTTP calls go to GitHub
-#     (scope gist) or to the AI providers (Gemini / Cohere).
+#     (scope gist) or to the AI providers (Gemini / DeepSeek / Cohere).
 #
 # Scope source of truth:
 #   The Red Bull gist IS the in-scope list. Every domain in it is
@@ -137,7 +137,15 @@ jobs:
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
       COHERE_API_KEY_2: ${{ secrets.COHERE_API_KEY_2 }}
       COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
+      DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+      DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - name: Verify both Discord webhooks
         env:
           ANALYSIS_WEBHOOK: ${{ secrets.ANALYSIS_WEBHOOK_URL }}
@@ -160,8 +168,10 @@ jobs:
             fi
           done
 
-      - name: Verify AI pipeline (Gemini -> Cohere fallback)
+      - name: Verify AI pipeline (Gemini -> DeepSeek -> Cohere fallback)
         run: |
+          source scripts/ai_keys.sh
+          source scripts/ai_deepseek.sh
           PROMPT_TEXT="Reply with exactly one short sentence confirming receipt."
           SUMMARY=""
           PROVIDER="none"
@@ -179,6 +189,14 @@ jobs:
             if [ -n "$SUMMARY" ]; then PROVIDER="Gemini ($KEY_VAR)"; break; fi
           done
 
+          # Tier 2: DeepSeek. Uses the OpenCode Console free models through the
+          # OpenCode CLI (DEEPSEEK_OPENCODE_API_KEY / DEEPSEEK_OPENCODE_KEY),
+          # then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$(deepseek_complete "$PROMPT_TEXT")
+            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (OpenCode Console free model)"; fi
+          fi
+
           if [ -z "$SUMMARY" ]; then
             for KEY_VAR in COHERE_API_KEY COHERE_API_KEY_2 COHERE_API_KEY_3; do
               KEY_VAL="${!KEY_VAR}"
@@ -195,13 +213,29 @@ jobs:
           fi
 
           if [ -z "$SUMMARY" ]; then
-            echo "::error::All Gemini and Cohere keys failed"
+            echo "::error::All Gemini, DeepSeek and Cohere keys failed"
             exit 1
           fi
 
           CONTENT=$(printf "Smoke test - AI provider: **%s**\n\`\`\`\n%s\n\`\`\`" "$PROVIDER" "$SUMMARY")
           PAYLOAD=$(jq -n --arg content "$CONTENT" '{content: $content}')
           curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$SCOPE_WEBHOOK"
+
+      - name: Probe OpenCode Console free DeepSeek model (smoke test only)
+        run: |
+          source scripts/ai_keys.sh
+          source scripts/ai_deepseek.sh
+          if [ -z "${DEEPSEEK_OPENCODE_KEY:-}" ]; then
+            echo "::warning::Neither DEEPSEEK_OPENCODE_API_KEY nor DEEPSEEK_OPENCODE_KEY is set in Actions (ai_keys reported deepseek_opencode=0): check the exact name under Settings -> Secrets and variables -> Actions -> Secrets (repository scope; not a Variable and not an Environment secret, which needs an environment: block on the job)."
+            exit 0
+          fi
+          RESP=$(opencode_console_complete "Reply with exactly one short sentence confirming you received this test message.")
+          if [ -n "$RESP" ]; then
+            echo "OpenCode Console free model: PASS"
+            echo "Reply: $(printf '%.300s' "$RESP")"
+          else
+            echo "::warning::OpenCode Console free model probe failed - see the 'deepseek:' lines above for the provider's error."
+          fi
 
       - name: Summary
         if: always()
@@ -229,6 +263,9 @@ jobs:
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
       COHERE_API_KEY_2: ${{ secrets.COHERE_API_KEY_2 }}
       COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
+      DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+      DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -283,6 +320,8 @@ jobs:
         id: triage
         if: ${{ steps.diff.outputs.added != '0' || steps.diff.outputs.removed != '0' }}
         run: |
+          source scripts/ai_keys.sh
+          source scripts/ai_deepseek.sh
           # Cap diff size before embedding in the prompt. A bulk scope
           # expansion (or a bad fetch) could otherwise produce a huge prompt.
           ADDED=$(head -n 60 scope/added.txt 2>/dev/null || true)
@@ -358,6 +397,14 @@ jobs:
             echo "Tried $KEY_VAR -> $([ -n "$SUMMARY" ] && echo success || echo failed)"
             if [ -n "$SUMMARY" ]; then PROVIDER="Gemini ($KEY_VAR)"; break; fi
           done
+
+          # Tier 2: DeepSeek. Uses the OpenCode Console free models through the
+          # OpenCode CLI (DEEPSEEK_OPENCODE_API_KEY / DEEPSEEK_OPENCODE_KEY),
+          # then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$(deepseek_complete "$(cat "$PROMPT_FILE")")
+            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (OpenCode Console free model)"; fi
+          fi
 
           if [ -z "$SUMMARY" ]; then
             for KEY_VAR in COHERE_API_KEY COHERE_API_KEY_2 COHERE_API_KEY_3; do
@@ -454,6 +501,9 @@ jobs:
       COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
       COHERE_API_KEY_2: ${{ secrets.COHERE_API_KEY_2 }}
       COHERE_API_KEY_3: ${{ secrets.COHERE_API_KEY_3 }}
+      DEEPSEEK_OPENCODE_KEY: ${{ secrets.DEEPSEEK_OPENCODE_KEY }}
+      DEEPSEEK_OPENCODE_API_KEY: ${{ secrets.DEEPSEEK_OPENCODE_API_KEY }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -509,6 +559,8 @@ jobs:
         id: analyze
         if: ${{ steps.collect.outputs.found != '0' }}
         run: |
+          source scripts/ai_keys.sh
+          source scripts/ai_deepseek.sh
           mkdir -p analysis/bodies
           TOTAL_CHARS=0
           MAX_TOTAL=120000
@@ -578,6 +630,14 @@ jobs:
             echo "Tried $KEY_VAR -> $([ -n "$SUMMARY" ] && echo success || echo failed)"
             if [ -n "$SUMMARY" ]; then PROVIDER="Gemini ($KEY_VAR)"; break; fi
           done
+
+          # Tier 2: DeepSeek. Uses the OpenCode Console free models through the
+          # OpenCode CLI (DEEPSEEK_OPENCODE_API_KEY / DEEPSEEK_OPENCODE_KEY),
+          # then falls back to DEEPSEEK_API_KEY on api.deepseek.com.
+          if [ -z "$SUMMARY" ]; then
+            SUMMARY=$(deepseek_complete "$(cat "$PROMPT_FILE")")
+            if [ -n "$SUMMARY" ]; then PROVIDER="DeepSeek (OpenCode Console free model)"; fi
+          fi
 
           if [ -z "$SUMMARY" ]; then
             for KEY_VAR in COHERE_API_KEY COHERE_API_KEY_2 COHERE_API_KEY_3; do
