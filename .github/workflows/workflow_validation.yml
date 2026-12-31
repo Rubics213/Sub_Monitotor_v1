@@ -1,0 +1,90 @@
+name: Workflow Validation
+
+# Static checks for workflow YAML and the shell helpers the workflows call.
+# Runs on changes to workflows or scripts so syntax/expression errors fail
+# before a scheduled monitor or dispatch reaches production.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/**'
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate workflow YAML
+        run: |
+          if ! python3 -c 'import yaml' >/dev/null 2>&1; then
+            python3 -m pip install --quiet pyyaml
+          fi
+          python3 - <<'PY'
+          import glob
+          import sys
+          import yaml
+
+          paths = sorted(
+              set(glob.glob('.github/workflows/*.yml') +
+                  glob.glob('.github/workflows/*.yaml'))
+          )
+          failed = False
+          for path in paths:
+              try:
+                  with open(path, encoding='utf-8') as fh:
+                      yaml.safe_load(fh)
+                  print(f'OK: {path}')
+              except Exception as exc:
+                  print(f'ERROR: {path}: {exc}', file=sys.stderr)
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Install actionlint
+        run: |
+          ACTIONLINT_VERSION="1.7.12"
+          TARBALL="/tmp/actionlint.tar.gz"
+          curl -fsSL --max-time 60 \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            -o "$TARBALL"
+          tar -xzf "$TARBALL" -C /tmp actionlint
+          install -m 0755 /tmp/actionlint /usr/local/bin/actionlint
+          rm -f "$TARBALL"
+          actionlint --version
+
+      - name: Run actionlint
+        run: actionlint -color .github/workflows/*.yml
+
+      - name: Check shell syntax
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+          echo "bash -n passed for scripts/*.sh"
+
+      - name: Run shellcheck
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S error scripts/*.sh
+            echo "shellcheck passed for scripts/*.sh"
+          else
+            echo "shellcheck not available; skipping"
+          fi
