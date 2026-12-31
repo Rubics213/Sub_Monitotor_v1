@@ -1,5 +1,6 @@
 http://185.29.108.232.bv.edpnet.nl
 http://185.29.108.246.bv.edpnet.nl
+http://185.29.108.67.bv.edpnet.nl
 http://bc-backup.edpnet.com
 http://bi.engiem2m.com
 http://development.citymesh.com
@@ -81,6 +82,7 @@ https://dev.citymesh.guide
 https://development.citymesh.com
 https://devg.citymesh.guide
 https://dialhome.ncentric.be
+https://dkim.edpnet.be
 https://drone-reporting.citymesh.net
 https://drones.citymesh.com
 https://e.citymesh.guide
@@ -166,6 +168,7 @@ https://lweb06.edpnet.net
 https://lxweb1.edpnet.net
 https://mail.edpnet.be
 https://mail.edpnet.nl
+https://mailgateway01.edpnet.be
 https://maintenance.citymesh.com
 https://masterrussian.edpnet.com
 https://matexpo.citymesh.com
@@ -433,6 +436,7 @@ https://support.edpnet.net
 https://support.engiem2m.com
 https://symposium.citymesh.guide
 https://tech-radar.citymesh.io
+https://testdeligne.edpnet.be
 https://thingsboard.citymesh.com
 https://towereye.be
 https://towereye.eu
