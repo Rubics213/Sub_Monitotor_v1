@@ -103,6 +103,7 @@ http://xml.edpnet.be
 https://0g.citymesh.com
 https://185.29.108.108.bv.edpnet.nl
 https://185.29.108.150.bv.edpnet.nl
+https://185.29.108.215.bv.edpnet.nl
 https://185.29.109.71.bv.edpnet.nl
 https://185.29.110.75.bv.edpnet.nl
 https://185.29.110.94.bv.edpnet.nl
