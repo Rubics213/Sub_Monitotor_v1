@@ -54,8 +54,17 @@ en.wiki.edpnet.be | wpMovetalk
 en.wiki.edpnet.be | wpNewTitle
 en.wiki.edpnet.be | wpOldTitle
 en.wiki.edpnet.be | wpReason
+flandersexpo.citymesh.com | v
 hcp.edpnet.net | login
 hcp.edpnet.net | v
+helpdesk.citymesh.com | locale
+helpdesk.citymesh.com | name
+helpdesk.citymesh.com | return_to
+ignite.edpnet.be | query
+ignite.edpnet.be | ref
+ignite.edpnet.be | v
+ignite.edpnet.be | zip
+linetest.edpnet.be | v
 livechat.citymesh.com | v
 lxweb1.edpnet.net | _nocache
 lxweb1.edpnet.net | ajax_page_request
@@ -88,3 +97,5 @@ nl.wiki.edpnet.com | width
 order.citymesh.com | v
 projects.citymesh.guide | domain
 projects.citymesh.guide | state
+speedtest.edpnet.be | column_name
+speedtest.edpnet.be | v

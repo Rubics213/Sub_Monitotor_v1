@@ -1,3 +1,4 @@
+http://netbird.citymesh.net/.well-known/security.txt [200]
 https://5gsense.citymesh.com/404 [200]
 https://5gsense.citymesh.com/index.html [200]
 https://analyticsucaas.citymeshconnect.com/auth/openid/citymesh/app_browsers [302]
