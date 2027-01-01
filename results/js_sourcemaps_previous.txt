@@ -1,1 +1,7 @@
 https://api.mapbox.com/mapbox-gl-js/v2.7.0/mapbox-gl.js.map
+https://ffai.citymesh.com/public/build/angular~app.0cd8deb042c68e8113e4.js.map
+https://ffai.citymesh.com/public/build/app.0cd8deb042c68e8113e4.js.map
+https://ffai.citymesh.com/public/build/moment~app.0cd8deb042c68e8113e4.js.map
+https://ffai.citymesh.com/public/build/runtime.0cd8deb042c68e8113e4.js.map
+https://ffai.citymesh.com/public/build/unicons~app.0cd8deb042c68e8113e4.js.map
+https://ffai.citymesh.com/public/build/vendors~app.0cd8deb042c68e8113e4.js.map
